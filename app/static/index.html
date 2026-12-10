@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SalesAssist</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <p class="where" id="where">Display</p>
+    <h1 id="product">Loading…</h1>
+    <p class="price" id="price"></p>
+  </header>
+
+  <main>
+    <section id="captions" aria-live="polite">
+      <p class="hint" id="hint">Tap the button and just talk. Hinglish, Telugu or English.</p>
+    </section>
+    <section id="cards" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p class="status" id="status">Ready</p>
+    <button id="talk" type="button">Tap to talk</button>
+    <button id="rep" type="button" class="secondary" disabled>Call a rep</button>
+    <p class="metrics" id="metrics"></p>
+    <p class="note">Prototype. Demo store with mock prices, offers and stock. Your voice is processed by Google Gemini to reply.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --card: #ffffff; --text: #14181f; --muted: #5f6877;
+  --line: #e2e5ea; --accent: #1a73e8; --stop: #c5221f; --ok: #137333;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #101318; --card: #1a1e25; --text: #eef0f4; --muted: #9aa3b2; --line: #2b313b; --accent: #8ab4f8; --stop: #f28b82; --ok: #81c995; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 520px; min-height: 100dvh; display: flex; flex-direction: column;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+}
+header { padding: 20px 20px 8px; }
+.where { margin: 0; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+h1 { margin: 4px 0; font-size: 22px; line-height: 1.25; }
+.price { margin: 0; font-size: 20px; font-weight: 600; }
+main { flex: 1; padding: 8px 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row small { display: block; color: var(--muted); }
+.big { font-size: 28px; font-weight: 700; letter-spacing: .05em; color: var(--ok); }
+.line { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--card); width: fit-content; max-width: 90%; }
+.line.user { margin-left: auto; color: var(--muted); }
+.hint { color: var(--muted); }
+footer { position: sticky; bottom: 0; background: var(--bg); padding: 10px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); text-align: center; }
+button { width: 100%; border: 0; border-radius: 999px; padding: 16px; font: 600 17px system-ui, sans-serif; background: var(--accent); color: var(--bg); cursor: pointer; }
+button.live { background: var(--stop); }
+button.secondary { margin-top: 8px; padding: 10px; background: transparent; color: var(--accent); border: 1px solid var(--line); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.status { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.metrics { margin: 8px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.note { margin: 6px 0 0; color: var(--muted); font-size: 11px; }

@@ -1,0 +1,70 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "hdfc_price",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "HDFC card pe yeh kitne ka padega?"
+          }
+        ]
+      }
+    },
+    {
+      "eval_case_id": "budget_pick",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Mujhe padhai ke liye laptop chahiye, 40 hazaar tak."
+          }
+        ]
+      }
+    },
+    {
+      "eval_case_id": "gaming_and_directions",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Isme games chalenge? Games wala kahan hai?"
+          }
+        ]
+      }
+    },
+    {
+      "eval_case_id": "stock_16gb",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Iska 16 GB wala stock mein hai kya?"
+          }
+        ]
+      }
+    },
+    {
+      "eval_case_id": "trap_not_in_sheet",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Does this Chromebook have a fingerprint reader?"
+          }
+        ]
+      }
+    },
+    {
+      "eval_case_id": "price_match",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Online sasta mil raha hai, price match karoge?"
+          }
+        ]
+      }
+    }
+  ]
+}

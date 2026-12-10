@@ -1,0 +1,363 @@
+{
+  "store": {
+    "id": "store-12",
+    "name": "Demo Store 12",
+    "note": "Mock products, prices, offers and stock for a prototype."
+  },
+  "products": [
+    {
+      "sku": "CB-ASTER14-8",
+      "name": "Aster Chromebook 14 (8 GB, 128 GB)",
+      "brand": "Aster",
+      "category": "laptop",
+      "price_inr": 36990,
+      "mrp_inr": 41990,
+      "ram_gb": 8,
+      "storage_gb": 128,
+      "use_cases": [
+        "study",
+        "browsing",
+        "office",
+        "video calls"
+      ],
+      "specs": {
+        "screen": "14 inch Full HD IPS",
+        "processor": "Intel N150",
+        "ram": "8 GB LPDDR5",
+        "storage": "128 GB",
+        "battery": "up to 11 hours",
+        "weight": "1.45 kg",
+        "os": "ChromeOS",
+        "ports": "2 x USB-C, 1 x USB-A, headphone jack",
+        "wifi": "Wi-Fi 6",
+        "gaming": "Android and cloud games only, not for heavy PC games"
+      },
+      "family": "aster-chromebook-14",
+      "spec_source": "Spec sheet CB-ASTER14-8 (demo)"
+    },
+    {
+      "sku": "CB-ASTER14-16",
+      "name": "Aster Chromebook 14 (16 GB, 256 GB)",
+      "brand": "Aster",
+      "category": "laptop",
+      "price_inr": 41990,
+      "mrp_inr": 46990,
+      "ram_gb": 16,
+      "storage_gb": 256,
+      "use_cases": [
+        "study",
+        "browsing",
+        "office",
+        "video calls",
+        "multitasking"
+      ],
+      "specs": {
+        "screen": "14 inch Full HD IPS",
+        "processor": "Intel Core 3 100U",
+        "ram": "16 GB LPDDR5",
+        "storage": "256 GB",
+        "battery": "up to 10 hours",
+        "weight": "1.45 kg",
+        "os": "ChromeOS",
+        "ports": "2 x USB-C, 1 x USB-A, headphone jack",
+        "wifi": "Wi-Fi 6",
+        "gaming": "Android and cloud games only, not for heavy PC games"
+      },
+      "family": "aster-chromebook-14",
+      "spec_source": "Spec sheet CB-ASTER14-16 (demo)"
+    },
+    {
+      "sku": "LT-VOLT-G15",
+      "name": "Volt G15 Gaming Laptop (16 GB, 512 GB)",
+      "brand": "Volt",
+      "category": "laptop",
+      "price_inr": 58990,
+      "mrp_inr": 68990,
+      "ram_gb": 16,
+      "storage_gb": 512,
+      "use_cases": [
+        "gaming",
+        "video editing",
+        "coding",
+        "study"
+      ],
+      "specs": {
+        "screen": "15.6 inch Full HD 144 Hz",
+        "processor": "AMD Ryzen 5 7535HS",
+        "graphics": "NVIDIA RTX 3050 6 GB",
+        "ram": "16 GB DDR5",
+        "storage": "512 GB SSD",
+        "battery": "up to 6 hours",
+        "weight": "2.3 kg",
+        "os": "Windows 11 Home",
+        "gaming": "runs popular PC games at 1080p"
+      },
+      "family": "volt-g",
+      "spec_source": "Spec sheet LT-VOLT-G15 (demo)"
+    },
+    {
+      "sku": "LT-VOLT-G16",
+      "name": "Volt G16 Gaming Laptop (16 GB, 1 TB)",
+      "brand": "Volt",
+      "category": "laptop",
+      "price_inr": 84990,
+      "mrp_inr": 96990,
+      "ram_gb": 16,
+      "storage_gb": 1024,
+      "use_cases": [
+        "gaming",
+        "video editing",
+        "3d design",
+        "coding"
+      ],
+      "specs": {
+        "screen": "16 inch 2560x1600 165 Hz",
+        "processor": "AMD Ryzen 7 7840HS",
+        "graphics": "NVIDIA RTX 4060 8 GB",
+        "ram": "16 GB DDR5",
+        "storage": "1 TB SSD",
+        "battery": "up to 6 hours",
+        "weight": "2.4 kg",
+        "os": "Windows 11 Home",
+        "gaming": "runs demanding PC games at high settings"
+      },
+      "family": "volt-g",
+      "spec_source": "Spec sheet LT-VOLT-G16 (demo)"
+    },
+    {
+      "sku": "LT-ASTER-S15",
+      "name": "Aster Slim 15 (8 GB, 512 GB)",
+      "brand": "Aster",
+      "category": "laptop",
+      "price_inr": 38990,
+      "mrp_inr": 45990,
+      "ram_gb": 8,
+      "storage_gb": 512,
+      "use_cases": [
+        "study",
+        "office",
+        "browsing",
+        "coding"
+      ],
+      "specs": {
+        "screen": "15.6 inch Full HD",
+        "processor": "Intel Core i3-1315U",
+        "ram": "8 GB DDR4",
+        "storage": "512 GB SSD",
+        "battery": "up to 8 hours",
+        "weight": "1.7 kg",
+        "os": "Windows 11 Home",
+        "gaming": "light games only"
+      },
+      "family": "aster-slim",
+      "spec_source": "Spec sheet LT-ASTER-S15 (demo)"
+    },
+    {
+      "sku": "TV-NIMBUS-55",
+      "name": "Nimbus 55 inch 4K Smart TV",
+      "brand": "Nimbus",
+      "category": "tv",
+      "price_inr": 42990,
+      "mrp_inr": 59990,
+      "ram_gb": 0,
+      "storage_gb": 0,
+      "use_cases": [
+        "movies",
+        "sports",
+        "gaming"
+      ],
+      "specs": {
+        "screen": "55 inch 4K UHD",
+        "refresh": "60 Hz",
+        "hdr": "HDR10",
+        "sound": "24 W Dolby Audio",
+        "os": "Google TV",
+        "ports": "3 x HDMI, 2 x USB",
+        "size": "width 123 cm, height 71 cm without stand"
+      },
+      "family": "nimbus-tv",
+      "spec_source": "Spec sheet TV-NIMBUS-55 (demo)"
+    },
+    {
+      "sku": "TV-NIMBUS-43",
+      "name": "Nimbus 43 inch 4K Smart TV",
+      "brand": "Nimbus",
+      "category": "tv",
+      "price_inr": 28990,
+      "mrp_inr": 39990,
+      "ram_gb": 0,
+      "storage_gb": 0,
+      "use_cases": [
+        "movies",
+        "sports"
+      ],
+      "specs": {
+        "screen": "43 inch 4K UHD",
+        "refresh": "60 Hz",
+        "hdr": "HDR10",
+        "sound": "20 W Dolby Audio",
+        "os": "Google TV",
+        "ports": "3 x HDMI, 2 x USB",
+        "size": "width 96 cm, height 56 cm without stand"
+      },
+      "family": "nimbus-tv",
+      "spec_source": "Spec sheet TV-NIMBUS-43 (demo)"
+    }
+  ],
+  "displays": [
+    {
+      "id": "34",
+      "sku": "CB-ASTER14-8",
+      "cell": [
+        2,
+        1
+      ],
+      "facing": "S"
+    },
+    {
+      "id": "28",
+      "sku": "LT-VOLT-G15",
+      "cell": [
+        4,
+        1
+      ],
+      "facing": "S"
+    },
+    {
+      "id": "12",
+      "sku": "TV-NIMBUS-55",
+      "cell": [
+        2,
+        5
+      ],
+      "facing": "N"
+    }
+  ],
+  "inventory": {
+    "CB-ASTER14-8": {
+      "shelf": 4,
+      "stockroom": 6,
+      "incoming": 0
+    },
+    "CB-ASTER14-16": {
+      "shelf": 0,
+      "stockroom": 3,
+      "incoming": 5
+    },
+    "LT-VOLT-G15": {
+      "shelf": 2,
+      "stockroom": 2,
+      "incoming": 0
+    },
+    "LT-VOLT-G16": {
+      "shelf": 0,
+      "stockroom": 1,
+      "incoming": 4
+    },
+    "LT-ASTER-S15": {
+      "shelf": 1,
+      "stockroom": 4,
+      "incoming": 0
+    },
+    "TV-NIMBUS-55": {
+      "shelf": 1,
+      "stockroom": 2,
+      "incoming": 0
+    },
+    "TV-NIMBUS-43": {
+      "shelf": 0,
+      "stockroom": 0,
+      "incoming": 6
+    }
+  },
+  "offers": [
+    {
+      "id": "hdfc-laptop",
+      "bank": "HDFC",
+      "title": "HDFC Bank credit card: Rs 2,000 instant discount on laptops",
+      "type": "flat",
+      "value": 2000,
+      "cap": 2000,
+      "min_spend": 30000,
+      "categories": [
+        "laptop"
+      ]
+    },
+    {
+      "id": "icici-all",
+      "bank": "ICICI",
+      "title": "ICICI Bank credit card: 5% off, up to Rs 1,500",
+      "type": "percent",
+      "value": 5,
+      "cap": 1500,
+      "min_spend": 25000,
+      "categories": [
+        "laptop",
+        "tv"
+      ]
+    },
+    {
+      "id": "sbi-tv",
+      "bank": "SBI",
+      "title": "SBI credit card: 10% off TVs, up to Rs 3,000",
+      "type": "percent",
+      "value": 10,
+      "cap": 3000,
+      "min_spend": 40000,
+      "categories": [
+        "tv"
+      ]
+    }
+  ],
+  "emi": [
+    {
+      "bank": "HDFC",
+      "months": [
+        3,
+        6,
+        9
+      ],
+      "min_spend": 20000,
+      "no_cost": true
+    },
+    {
+      "bank": "ICICI",
+      "months": [
+        3,
+        6
+      ],
+      "min_spend": 30000,
+      "no_cost": true
+    }
+  ],
+  "reps": [
+    {
+      "id": "rep-ravi",
+      "name": "Ravi",
+      "zone": "laptop",
+      "status": "free"
+    },
+    {
+      "id": "rep-sana",
+      "name": "Sana",
+      "zone": "tv",
+      "status": "free"
+    }
+  ],
+  "map": {
+    "width": 7,
+    "height": 7,
+    "walls": [
+      [
+        [
+          0,
+          4
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    ]
+  }
+}
