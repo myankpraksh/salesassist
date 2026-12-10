@@ -30,16 +30,21 @@ gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create "$SA_NAME" --display-name="SalesAssist"
 # A new service account takes a few seconds to appear.
 sleep 15
-for role in roles/aiplatform.user roles/datastore.user roles/discoveryengine.viewer roles/serviceusage.serviceUsageConsumer roles/logging.logWriter roles/cloudtrace.agent; do
-  gcloud projects add-iam-policy-binding "$PROJECT" \
-    --member="serviceAccount:$SA" --role="$role" --condition=None >/dev/null
+# Only add what is missing: repeated policy writes hit IAM's rate limit.
+HAVE="$(gcloud projects get-iam-policy "$PROJECT" --flatten='bindings[].members' \
+  --format='value(bindings.role,bindings.members)' | tr -d '\r')"
+grant() { # member role
+  grep -qF "$2"$'\t'"$1" <<<"$HAVE" ||
+    gcloud projects add-iam-policy-binding "$PROJECT" --member="$1" --role="$2" \
+      --condition=None >/dev/null
+}
+for role in roles/aiplatform.user roles/aiplatform.sessionUser roles/datastore.user roles/discoveryengine.viewer roles/serviceusage.serviceUsageConsumer roles/logging.logWriter roles/cloudtrace.agent; do
+  grant "serviceAccount:$SA" "$role"
 done
 
 echo "== Letting Cloud Build deploy from source"
 NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
-gcloud projects add-iam-policy-binding "$PROJECT" \
-  --member="serviceAccount:${NUMBER}-compute@developer.gserviceaccount.com" \
-  --role="roles/run.builder" --condition=None >/dev/null
+grant "serviceAccount:${NUMBER}-compute@developer.gserviceaccount.com" roles/run.builder
 
 ENV_VARS="GOOGLE_GENAI_USE_ENTERPRISE=TRUE,GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},STORE_BACKEND=${STORE_BACKEND},LIVE_VOICE=${LIVE_VOICE}"
 

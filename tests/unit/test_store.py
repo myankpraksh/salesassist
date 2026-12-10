@@ -1,10 +1,11 @@
+import asyncio
 import time
 from types import SimpleNamespace
 
 import pytest
 
 from app.store import pricing, routing, staff_tools, tools
-from app.store.repo import MemoryRepo, apply_hold, load_seed
+from app.store.repo import FirestoreRepo, MemoryRepo, apply_hold, load_seed
 
 SEED = load_seed()
 DISPLAYS = {d["id"]: d for d in SEED["displays"]}
@@ -126,3 +127,18 @@ async def test_rep_takes_a_request_once(repo, monkeypatch):
     second = await staff_tools.accept_help_request(request["id"], "Sana")
     assert first["rep"] == second["rep"] == "Ravi"
     assert not (await staff_tools.list_help_requests())["requests"]
+
+
+def test_firestore_client_is_not_shared_between_event_loops(monkeypatch):
+    """A client used on a second loop fails on real Firestore, not on the memory repo."""
+    from google.cloud import firestore
+
+    monkeypatch.setattr(firestore, "AsyncClient", lambda **kwargs: object())
+    repo = FirestoreRepo(project="p")
+
+    async def use():
+        return repo.db, repo.db
+
+    first, second = asyncio.run(use()), asyncio.run(use())
+    assert first[0] is first[1]
+    assert first[0] is not second[0]

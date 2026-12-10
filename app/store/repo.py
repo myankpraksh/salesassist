@@ -1,11 +1,13 @@
 """Store data behind one interface: Firestore in the cloud, memory for local runs."""
 
+import asyncio
 import copy
 import functools
 import hashlib
 import json
 import os
 import time
+import weakref
 from pathlib import Path
 
 SEED_PATH = Path(__file__).with_name("seed.json")
@@ -127,7 +129,18 @@ class FirestoreRepo:
             kwargs["project"] = project
         if database:
             kwargs["database"] = database
-        self.db = firestore.AsyncClient(**kwargs)
+        self._kwargs = kwargs
+        self._clients = weakref.WeakKeyDictionary()
+
+    @property
+    def db(self):
+        """One client per event loop: a Firestore async client only works on the
+        loop that made it, and a host may call in from more than one."""
+        loop = asyncio.get_running_loop()
+        client = self._clients.get(loop)
+        if client is None:
+            client = self._clients[loop] = self.firestore.AsyncClient(**self._kwargs)
+        return client
 
     async def ensure_seeded(self, force: bool = False) -> None:
         """Write the demo store once. Existing data is left alone unless forced."""

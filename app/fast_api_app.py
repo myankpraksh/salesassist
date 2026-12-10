@@ -21,7 +21,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from google.adk.agents.live_request_queue import LiveRequestQueue
-from google.adk.agents.run_config import RunConfig, ToolThreadPoolConfig
+from google.adk.agents.run_config import RunConfig
 from google.adk.events import Event, EventActions
 from google.adk.runners import Runner
 from google.genai import types
@@ -142,8 +142,6 @@ def _run_config() -> RunConfig:
     return RunConfig(
         response_modalities=["AUDIO"],
         session_resumption=types.SessionResumptionConfig(),
-        # The knowledge search is a blocking call; keep audio flowing around it.
-        tool_thread_pool_config=ToolThreadPoolConfig(),
         # Every turn re-bills the context, so keep it small.
         context_window_compression=types.ContextWindowCompressionConfig(
             trigger_tokens=32_000,
