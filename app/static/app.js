@@ -103,6 +103,9 @@ function showCard(name, data) {
     const box = card("Reserved for you", "reserve");
     box.append(el("p", data.reservation_code, "big"));
     row(box, data.name, rupees(data.price_inr), "Show this code at billing within 2 hours");
+  } else if (name === "search_store_knowledge" && data.results?.length) {
+    const titles = [...new Set(data.results.map((r) => r.title).filter(Boolean))];
+    if (titles.length) card("Source", "source").append(el("p", titles.slice(0, 2).join(" · ")));
   } else if (name === "call_rep" && data.status === "ok") {
     card("Sales rep", "rep").append(el("p", "A rep is on the way to this display."));
   }

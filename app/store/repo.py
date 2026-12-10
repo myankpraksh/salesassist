@@ -20,6 +20,10 @@ def reservation_code(key: str) -> str:
     return "SA-" + hashlib.sha256(key.encode()).hexdigest()[:4].upper()
 
 
+def _newest(items: list[dict], key: str, limit: int = 200) -> list[dict]:
+    return sorted(items, key=lambda x: x.get(key, 0), reverse=True)[:limit]
+
+
 def active_holds(inventory: dict, now: float) -> dict:
     return {k: v for k, v in inventory.get("holds", {}).items() if v > now}
 
@@ -49,7 +53,8 @@ class MemoryRepo:
         self.emi = seed["emi"]
         self.reps = seed["reps"]
         self.map = seed["map"]
-        self.tasks: list[dict] = []
+        self.tasks: dict[str, dict] = {}
+        self.reservations: dict[str, dict] = {}
         self.events: list[dict] = []
 
     async def ensure_seeded(self) -> None:
@@ -78,12 +83,35 @@ class MemoryRepo:
             self.inventory[sku], key, time.time()
         )
         if reservation:
-            self.events.append({"type": "reservation", "sku": sku, **details})
+            self.reservations[reservation["code"]] = {
+                "sku": sku,
+                "created_at": time.time(),
+                **details,
+                **reservation,
+            }
         return reservation
 
     async def create_task(self, task: dict) -> str:
-        self.tasks.append(task)
-        return f"task-{len(self.tasks)}"
+        task_id = f"task-{len(self.tasks) + 1}"
+        self.tasks[task_id] = dict(task)
+        return task_id
+
+    async def list_tasks(self) -> list[dict]:
+        return _newest([{"id": i, **t} for i, t in self.tasks.items()], "created_at")
+
+    async def accept_task(self, task_id: str, rep: str) -> dict | None:
+        task = self.tasks.get(task_id)
+        if not task:
+            return None
+        if task["status"] == "open":
+            task.update(status="on_the_way", rep=rep, accepted_at=time.time())
+        return {"id": task_id, **task}
+
+    async def list_events(self) -> list[dict]:
+        return _newest(list(self.events), "at")
+
+    async def list_reservations(self) -> list[dict]:
+        return _newest(list(self.reservations.values()), "created_at")
 
     async def log_event(self, event: dict) -> None:
         self.events.append(event)
@@ -164,7 +192,13 @@ class FirestoreRepo:
             inventory, reservation = apply_hold(snapshot.to_dict(), key, time.time())
             if reservation:
                 transaction.set(inventory_ref, inventory)
-                transaction.set(reservation_ref, {"sku": sku, **details, **reservation})
+                record = {
+                    "sku": sku,
+                    "created_at": time.time(),
+                    **details,
+                    **reservation,
+                }
+                transaction.set(reservation_ref, record)
             return reservation
 
         return await hold(self.db.transaction())
@@ -172,6 +206,35 @@ class FirestoreRepo:
     async def create_task(self, task: dict) -> str:
         _, ref = await self.db.collection("tasks").add(task)
         return ref.id
+
+    async def list_tasks(self) -> list[dict]:
+        tasks = await self._collection("tasks")
+        return _newest([{"id": i, **t} for i, t in tasks.items()], "created_at")
+
+    async def accept_task(self, task_id: str, rep: str) -> dict | None:
+        if not task_id or "/" in task_id:
+            return None
+        ref = self.db.document(f"tasks/{task_id}")
+
+        @self.firestore.async_transactional
+        async def accept(transaction):
+            snapshot = await ref.get(transaction=transaction)
+            if not snapshot.exists:
+                return None
+            task = snapshot.to_dict()
+            if task["status"] == "open":
+                task.update(status="on_the_way", rep=rep, accepted_at=time.time())
+                transaction.set(ref, task)
+            return {"id": task_id, **task}
+
+        return await accept(self.db.transaction())
+
+    async def list_events(self) -> list[dict]:
+        return _newest(list((await self._collection("events")).values()), "at")
+
+    async def list_reservations(self) -> list[dict]:
+        found = await self._collection("reservations")
+        return _newest(list(found.values()), "created_at")
 
     async def log_event(self, event: dict) -> None:
         await self.db.collection("events").add(event)
@@ -181,7 +244,8 @@ class FirestoreRepo:
 def get_repo():
     if os.getenv("STORE_BACKEND", "memory").lower() == "firestore":
         return FirestoreRepo(
-            project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+            # Agent Runtime may set GOOGLE_CLOUD_PROJECT to the project number.
+            project=os.getenv("STORE_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT"),
             database=os.getenv("FIRESTORE_DATABASE"),
         )
     return MemoryRepo()

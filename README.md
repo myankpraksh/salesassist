@@ -17,24 +17,43 @@ prices, offers, stock and the store map are **mock data**.
 | Agent and tools | Agent Development Kit (ADK), scaffolded with `agents-cli` |
 | Conversation sessions | Agent Platform Sessions |
 | Store data | Firestore |
+| Spec sheets and offer terms | Agent Search data store in Gemini Enterprise |
+| Staff agent | ADK text agent on Agent Runtime, registered in Gemini Enterprise |
+| "Why they did not buy" summary | Gemini 3.8 Flash |
 | Hosting | Cloud Run |
 
 ```
 phone browser  <-- WebSocket audio -->  Cloud Run (FastAPI + ADK run_live)
                                           |-- Gemini 3.8 Live
                                           |-- Agent Platform Sessions
-                                          `-- tools --> Firestore
+                                          `-- tools --> Firestore, data store
+                                                          ^
+Gemini Enterprise app --> staff agent on Agent Runtime ---'
 ```
 
 Prices, offer and EMI maths and walking routes are computed in code
 (`app/store/`), never by the model.
+
+## Pages
+
+| Page | For | What it does |
+|---|---|---|
+| `/d/34` (also 28, 12) | Shopper | Talk about the product on that display |
+| `/qr` | Store | Printable QR codes, one per display |
+| `/rep?key=...` | Sales rep | Help requests with a short brief of the shopper |
+| `/manager?key=...` | Manager | Visits, reservations, cost, and why shoppers left |
+
+The deploy script prints the staff key.
 
 ## Layout
 
 - `app/agent.py` the voice agent and its instruction
 - `app/store/` mock store, offer maths, grid routing, tools
 - `app/fast_api_app.py`, `app/live.py` web server and live event mapping
-- `app/static/` the shopper page
+- `app/backoffice.py` rep, manager and QR pages
+- `app/static/` the web pages
+- `staff/` the staff agent for Gemini Enterprise (uses the same `app/store/`)
+- `knowledge/` demo spec sheets and offer terms, written from the mock data
 - `tests/` unit tests and the live loop with a faked Gemini connection
 
 ## Run
@@ -49,9 +68,16 @@ uv run python -m app.fast_api_app     # http://localhost:8000/d/34
 
 ## Deploy
 
+Run these in Cloud Shell, from this folder.
+
 ```bash
-bash scripts/deploy.sh YOUR_PROJECT_ID
+bash scripts/deploy.sh YOUR_PROJECT_ID              # shopper app on Cloud Run
+bash scripts/setup_knowledge.sh YOUR_PROJECT_ID     # data store, then deploy.sh again
+bash scripts/deploy_staff.sh YOUR_PROJECT_ID APP_ID # staff agent in Gemini Enterprise
 ```
+
+`APP_ID` is the Gemini Enterprise app. Leave it out to deploy to Agent Runtime
+only.
 
 If the first start fails:
 

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.store import pricing, routing, tools
+from app.store import pricing, routing, staff_tools, tools
 from app.store.repo import MemoryRepo, apply_hold, load_seed
 
 SEED = load_seed()
@@ -103,4 +103,26 @@ async def test_nothing_in_budget_offers_closest():
 
 async def test_call_rep_creates_a_task(repo):
     await tools.call_rep("price match", "Budget 40k, Hinglish", context())
-    assert repo.tasks[0]["display_id"] == "34"
+    assert repo.tasks["task-1"]["display_id"] == "34"
+
+
+async def test_manager_sees_why_a_shopper_left(repo, monkeypatch):
+    monkeypatch.setattr(staff_tools, "get_repo", lambda: repo)
+    ctx = context("28", "s9")
+    await tools.record_outcome("will_think", "gaming laptop", "", ctx)
+    await tools.record_outcome(
+        "left_without_buying", "gaming laptop", "too costly", ctx
+    )
+    activity = await staff_tools.get_store_activity("28")
+    assert activity["outcomes"] == {"left_without_buying": 1}
+    assert activity["visits"][0]["reason"] == "too costly"
+
+
+async def test_rep_takes_a_request_once(repo, monkeypatch):
+    monkeypatch.setattr(staff_tools, "get_repo", lambda: repo)
+    await tools.call_rep("price match", "Budget 40k", context())
+    request = (await staff_tools.list_help_requests())["requests"][0]
+    first = await staff_tools.accept_help_request(request["id"], "Ravi")
+    second = await staff_tools.accept_help_request(request["id"], "Sana")
+    assert first["rep"] == second["rep"] == "Ravi"
+    assert not (await staff_tools.list_help_requests())["requests"]

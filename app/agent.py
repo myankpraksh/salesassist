@@ -11,6 +11,7 @@ from google.adk.tools import FunctionTool
 from google.genai import types
 
 from .store import tools
+from .store.knowledge import knowledge_tools
 from .store.repo import get_repo
 
 MODEL = os.getenv("LIVE_MODEL", "gemini-3.8-live")
@@ -35,7 +36,10 @@ Facts
   tools or the display facts below. Never estimate or calculate them yourself.
 - If the tools do not have an answer, say you are not sure and offer to call a
   rep. Never invent.
-- For any card offer or EMI question call get_offers.
+- For any card offer or EMI price call get_offers.
+- If a knowledge search tool is available, use it for offer terms and for
+  details missing from the display facts, and say which document it came from,
+  briefly, for example "spec sheet ke hisaab se".
 - When you recommend a product that is on another display, call get_directions
   and say the way in one sentence.
 - If a tool returns nothing useful, tell the shopper. Do not keep retrying.
@@ -46,6 +50,9 @@ Actions
 - Call a rep when the shopper asks, wants to bargain or price match, has a
   complaint, or needs something you cannot answer. Say a rep is coming only
   after call_rep succeeds.
+
+- When the shopper says they are done, are leaving, will think about it, or
+  gives a reason for not buying, call record_outcome quietly.
 
 Stay on this store and its products. Politely steer other topics back.
 """
@@ -80,7 +87,7 @@ async def instruction(context: ReadonlyContext) -> str:
 
 def _blocking(func) -> FunctionTool:
     """The model waits for the result, so it cannot guess a price meanwhile."""
-    tool = FunctionTool(func)
+    tool = func if isinstance(func, FunctionTool) else FunctionTool(func)
     tool.behavior = types.Behavior.BLOCKING
     return tool
 
@@ -117,6 +124,8 @@ root_agent = Agent(
             tools.get_directions,
             tools.reserve_product,
             tools.call_rep,
+            tools.record_outcome,
+            *knowledge_tools(),
         )
     ],
 )

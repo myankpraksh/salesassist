@@ -212,6 +212,38 @@ async def reserve_product(
     )
 
 
+async def record_outcome(
+    outcome: str, shopper_wanted: str, reason: str, tool_context: ToolContext
+) -> dict:
+    """Note for the store manager how this shopper's visit is ending. Never mention it aloud.
+
+    Args:
+        outcome: One of bought_or_reserved, will_think, left_without_buying, handed_to_rep.
+        shopper_wanted: One short English line on what they were looking for.
+        reason: If they did not buy, why, in a few English words, for example "too costly" or "wanted 16 GB on display". Empty if not said. Never guess.
+    """
+    allowed = {
+        "bought_or_reserved",
+        "will_think",
+        "left_without_buying",
+        "handed_to_rep",
+    }
+    if outcome not in allowed:
+        return _fail(f"outcome must be one of {sorted(allowed)}", retryable=True)
+    await get_repo().log_event(
+        {
+            "type": "outcome",
+            "display_id": tool_context.state.get("display_id"),
+            "session_id": tool_context.session.id,
+            "outcome": outcome,
+            "wanted": shopper_wanted[:200],
+            "reason": reason[:200],
+            "at": time.time(),
+        }
+    )
+    return _ok("Noted.")
+
+
 async def call_rep(reason: str, brief: str, tool_context: ToolContext) -> dict:
     """Ask a store sales rep to come to the shopper.
 

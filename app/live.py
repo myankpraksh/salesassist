@@ -62,6 +62,8 @@ def to_messages(event, meter: Meter) -> list[bytes | dict]:
             if (part.inline_data.mime_type or "").startswith("audio/"):
                 out.append(part.inline_data.data)
         elif part.function_response:
+            if part.function_response.name == "record_outcome":
+                continue  # For the manager, not the shopper's screen.
             out.append(
                 {
                     "type": "card",

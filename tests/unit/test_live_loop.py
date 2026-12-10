@@ -86,7 +86,7 @@ def test_offers_and_reservation_reach_the_screen(client):
 
     assert cards["get_offers"]["cards"][0]["effective_price_inr"] == 34990
     assert cards["reserve_product"]["reservation_code"].startswith("SA-")
-    assert any(e["type"] == "reservation" for e in get_repo().events)
+    assert cards["reserve_product"]["reservation_code"] in get_repo().reservations
 
     config = seen["request"].config
     assert "display" in str(config.system_instruction)

@@ -111,3 +111,21 @@ def test_captions_stream_then_settle():
         ("ste", False),
         ("Namaste", True),
     ]
+
+
+def test_staff_screens_need_the_key(client, monkeypatch):
+    monkeypatch.setenv("STAFF_KEY", "k1")
+    assert client.get("/rep").status_code == 200
+    assert client.get("/api/staff/requests").status_code == 403
+    ok = client.get("/api/staff/activity", headers={"X-Staff-Key": "k1"})
+    assert ok.status_code == 200
+    monkeypatch.delenv("STAFF_KEY")
+    monkeypatch.setenv("K_SERVICE", "salesassist")
+    assert client.get("/api/staff/requests").status_code == 403
+
+
+def test_qr_page_has_a_code_per_display():
+    with TestClient(app) as client:
+        page = client.get("/qr", headers={"x-forwarded-proto": "https"}).text
+    assert page.count("<svg") == 3
+    assert "Display 34" in page

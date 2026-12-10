@@ -17,3 +17,8 @@
 # Files `scaffold enhance` moved aside from a repo it adopted, which can include
 # the old .env.
 /.agents-cli-original/
+
+# The staff agent deploys on its own
+/staff/
+/knowledge/
+/tests/

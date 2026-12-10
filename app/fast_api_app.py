@@ -21,7 +21,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from google.adk.agents.live_request_queue import LiveRequestQueue
-from google.adk.agents.run_config import RunConfig
+from google.adk.agents.run_config import RunConfig, ToolThreadPoolConfig
 from google.adk.events import Event, EventActions
 from google.adk.runners import Runner
 from google.genai import types
@@ -31,6 +31,7 @@ load_dotenv()
 # The agent reads its settings at import time, so .env must be loaded first.
 from app.agent import app as adk_app  # noqa: E402
 from app.app_utils import services  # noqa: E402
+from app.backoffice import router as backoffice  # noqa: E402
 from app.live import Meter, to_messages  # noqa: E402
 from app.store.repo import get_repo  # noqa: E402
 
@@ -57,6 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="SalesAssist", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(backoffice)
 
 
 async def _display_info(display_id: str) -> dict | None:
@@ -134,6 +136,8 @@ def _run_config() -> RunConfig:
     return RunConfig(
         response_modalities=["AUDIO"],
         session_resumption=types.SessionResumptionConfig(),
+        # The knowledge search is a blocking call; keep audio flowing around it.
+        tool_thread_pool_config=ToolThreadPoolConfig(),
         # Every turn re-bills the context, so keep it small.
         context_window_compression=types.ContextWindowCompressionConfig(
             trigger_tokens=32_000,

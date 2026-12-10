@@ -30,7 +30,7 @@ gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create "$SA_NAME" --display-name="SalesAssist"
 # A new service account takes a few seconds to appear.
 sleep 15
-for role in roles/aiplatform.user roles/datastore.user roles/logging.logWriter roles/cloudtrace.agent; do
+for role in roles/aiplatform.user roles/datastore.user roles/discoveryengine.viewer roles/serviceusage.serviceUsageConsumer roles/logging.logWriter roles/cloudtrace.agent; do
   gcloud projects add-iam-policy-binding "$PROJECT" \
     --member="serviceAccount:$SA" --role="$role" --condition=None >/dev/null
 done
@@ -41,12 +41,31 @@ gcloud projects add-iam-policy-binding "$PROJECT" \
   --member="serviceAccount:${NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/run.builder" --condition=None >/dev/null
 
+ENV_VARS="GOOGLE_GENAI_USE_ENTERPRISE=TRUE,GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},STORE_BACKEND=${STORE_BACKEND},LIVE_VOICE=${LIVE_VOICE}"
+
+# Keep the same staff key across deploys.
+STAFF_KEY="${STAFF_KEY:-$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json 2>/dev/null |
+  python3 -c 'import json,sys; env=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env",[]); print(next((e.get("value","") for e in env if e["name"]=="STAFF_KEY"),""))' 2>/dev/null || true)}"
+STAFF_KEY="${STAFF_KEY:-$(openssl rand -hex 8)}"
+ENV_VARS="${ENV_VARS},STAFF_KEY=${STAFF_KEY}"
+
+# Use the knowledge data store if scripts/setup_knowledge.sh has created it.
+DATA_STORE="projects/${PROJECT}/locations/global/collections/default_collection/dataStores/salesassist-knowledge"
+if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "X-Goog-User-Project: ${PROJECT}" | grep -q '"name"'; then
+  echo "== Using the knowledge data store"
+  ENV_VARS="${ENV_VARS},KNOWLEDGE_DATA_STORE=${DATA_STORE}"
+fi
+
 echo "== Building and deploying (a few minutes)"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" \
   --service-account "$SA" --allow-unauthenticated \
   --memory 1Gi --cpu 1 --timeout 3600 --concurrency 20 --max-instances 1 \
-  --set-env-vars "GOOGLE_GENAI_USE_ENTERPRISE=TRUE,GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},STORE_BACKEND=${STORE_BACKEND},LIVE_VOICE=${LIVE_VOICE}"
+  --set-env-vars "$ENV_VARS"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 echo
-echo "Open this on your phone: ${URL}/d/34"
+echo "Shopper (phone):  ${URL}/d/34"
+echo "Rep screen:       ${URL}/rep?key=${STAFF_KEY}"
+echo "Manager screen:   ${URL}/manager?key=${STAFF_KEY}"
