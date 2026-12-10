@@ -14,6 +14,14 @@ cd "$(dirname "$0")/.."
 gcloud config set project "$PROJECT"
 command -v uvx >/dev/null 2>&1 || { pip install --user --quiet uv && export PATH="$HOME/.local/bin:$PATH"; }
 
+# The staff agent only sees what the shopper app writes to Firestore.
+if gcloud run services describe salesassist --region "$REGION" --format=json 2>/dev/null |
+  tr -d ' \n' | grep -q '"name":"STORE_BACKEND","value":"memory"'; then
+  echo "The shopper app is running with STORE_BACKEND=memory, so the staff agent"
+  echo "would see no requests or visits. Run: bash scripts/deploy.sh $PROJECT"
+  exit 1
+fi
+
 # One copy of the store code, shared with the shopper agent.
 rm -rf staff/app/store
 cp -r app/store staff/app/store

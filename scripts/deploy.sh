@@ -66,6 +66,14 @@ gcloud run deploy "$SERVICE" --source . --region "$REGION" \
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 echo
+if [ "$STORE_BACKEND" = "firestore" ]; then
+  echo "== Checking Firestore"
+  command -v uv >/dev/null 2>&1 || { pip install --user --quiet uv && export PATH="$HOME/.local/bin:$PATH"; }
+  uv run python scripts/check_firestore.py "$PROJECT" ||
+    echo "Firestore check failed. Send me the lines above."
+fi
+echo
 echo "Shopper (phone):  ${URL}/d/34"
+echo "QR codes:         ${URL}/qr"
 echo "Rep screen:       ${URL}/rep?key=${STAFF_KEY}"
 echo "Manager screen:   ${URL}/manager?key=${STAFF_KEY}"
