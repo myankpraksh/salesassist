@@ -68,6 +68,9 @@ gcloud auth application-default login
 uv run python -m app.fast_api_app     # http://localhost:8000/d/34
 ```
 
+On Windows, `powershell -ExecutionPolicy Bypass -File scripts\run_local.ps1`
+does the sync and starts the server.
+
 ## Deploy
 
 Run these in Cloud Shell, from this folder.
