@@ -43,6 +43,11 @@ gcloud projects add-iam-policy-binding "$PROJECT" \
 
 ENV_VARS="GOOGLE_GENAI_USE_ENTERPRISE=TRUE,GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},STORE_BACKEND=${STORE_BACKEND},LIVE_VOICE=${LIVE_VOICE}"
 
+# Model names can be changed without editing code, e.g. LIVE_MODEL=... bash scripts/deploy.sh ID
+for name in LIVE_MODEL LIVE_LOCATION SUMMARY_MODEL; do
+  if [ -n "${!name:-}" ]; then ENV_VARS="${ENV_VARS},${name}=${!name}"; fi
+done
+
 # Keep the same staff key across deploys.
 STAFF_KEY="${STAFF_KEY:-$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json 2>/dev/null |
   python3 -c 'import json,sys; env=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env",[]); print(next((e.get("value","") for e in env if e["name"]=="STAFF_KEY"),""))' 2>/dev/null || true)}"

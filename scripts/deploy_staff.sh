@@ -28,6 +28,7 @@ cp -r app/store staff/app/store
 rm -f staff/.env
 
 ENV_VARS="GOOGLE_GENAI_USE_ENTERPRISE=TRUE,STORE_BACKEND=firestore,STORE_PROJECT=${PROJECT}"
+if [ -n "${STAFF_MODEL:-}" ]; then ENV_VARS="${ENV_VARS},STAFF_MODEL=${STAFF_MODEL}"; fi
 DATA_STORE="projects/${PROJECT}/locations/global/collections/default_collection/dataStores/salesassist-knowledge"
 if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
