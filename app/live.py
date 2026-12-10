@@ -23,6 +23,8 @@ class Meter:
         self._add(
             "out", usage.candidates_tokens_details, usage.candidates_token_count or 0
         )
+        # Thinking tokens are reported separately and billed as text output.
+        self.tokens["text_out"] += usage.thoughts_token_count or 0
 
     def _add(self, direction: str, details, total: int) -> None:
         counted = 0
