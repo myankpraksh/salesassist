@@ -35,6 +35,17 @@ if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
   ENV_VARS="${ENV_VARS},KNOWLEDGE_DATA_STORE=${DATA_STORE}"
 fi
 
+# Use the store's MCP server on Cloud Run for catalogue, stock and offers.
+SHOP="$(gcloud run services describe salesassist --region "$REGION" --format=json 2>/dev/null |
+  python3 -c 'import json,sys
+s=json.load(sys.stdin)
+env={e["name"]:e.get("value","") for e in s["spec"]["template"]["spec"]["containers"][0].get("env",[])}
+if env.get("STAFF_KEY"):
+    print("STORE_MCP_URL=" + s["status"]["url"] + "/mcp/,STAFF_KEY=" + env["STAFF_KEY"])' || true)"
+if [ -n "$SHOP" ]; then
+  ENV_VARS="${ENV_VARS},${SHOP}"
+fi
+
 cd staff
 echo "== Deploying to Agent Runtime (several minutes)"
 "${CLI[@]}" deploy --project "$PROJECT" --region "$REGION" --no-confirm-project \

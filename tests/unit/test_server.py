@@ -129,3 +129,28 @@ def test_qr_page_has_a_code_per_display():
         page = client.get("/qr", headers={"x-forwarded-proto": "https"}).text
     assert page.count("<svg") == 3
     assert "Display 34" in page
+
+
+def test_mcp_server_lists_and_calls_the_read_tools(monkeypatch):
+    monkeypatch.setenv("STAFF_KEY", "k1")
+    headers = {"X-Staff-Key": "k1", "Accept": "application/json, text/event-stream"}
+
+    def rpc(client, method, params, request_headers=headers):
+        body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        return client.post("/mcp/", json=body, headers=request_headers)
+
+    with TestClient(app) as client:
+        assert rpc(client, "tools/list", {}, {}).status_code == 403
+        listed = rpc(client, "tools/list", {}).json()["result"]["tools"]
+        called = rpc(
+            client,
+            "tools/call",
+            {"name": "get_offers", "arguments": {"sku": "CB-ASTER14-8"}},
+        ).json()
+    assert [t["name"] for t in listed] == [
+        "search_products",
+        "get_product_details",
+        "check_stock",
+        "get_offers",
+    ]
+    assert "34990" in json.dumps(called)

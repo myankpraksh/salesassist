@@ -33,6 +33,7 @@ from app.agent import app as adk_app  # noqa: E402
 from app.app_utils import services  # noqa: E402
 from app.backoffice import router as backoffice  # noqa: E402
 from app.live import Meter, to_messages  # noqa: E402
+from app.mcp_server import McpGate, build_server  # noqa: E402
 from app.store.repo import get_repo  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
@@ -53,12 +54,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.sessions = services.get_session_service()
     app.state.runner = Runner(app=adk_app, session_service=app.state.sessions)
     app.state.active = 0
-    yield
+    server = build_server()
+    mcp_gate.app = server.streamable_http_app()
+    async with server.session_manager.run():
+        yield
 
 
 app = FastAPI(title="SalesAssist", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(backoffice)
+mcp_gate = McpGate()
+app.mount("/mcp", mcp_gate)
 
 
 async def _display_info(display_id: str) -> dict | None:

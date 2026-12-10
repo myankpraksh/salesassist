@@ -19,6 +19,7 @@ prices, offers, stock and the store map are **mock data**.
 | Store data | Firestore |
 | Spec sheets and offer terms | Agent Search data store in Gemini Enterprise |
 | Staff agent | ADK text agent on Agent Runtime, registered in Gemini Enterprise |
+| Store tools for other agents | MCP server (`/mcp/` on Cloud Run) |
 | "Why they did not buy" summary | Gemini 3.8 Flash |
 | Hosting | Cloud Run |
 
@@ -29,6 +30,7 @@ phone browser  <-- WebSocket audio -->  Cloud Run (FastAPI + ADK run_live)
                                           `-- tools --> Firestore, data store
                                                           ^
 Gemini Enterprise app --> staff agent on Agent Runtime ---'
+                          (catalogue, stock, offers over MCP from Cloud Run)
 ```
 
 Prices, offer and EMI maths and walking routes are computed in code

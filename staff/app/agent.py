@@ -24,6 +24,8 @@ import os
 from google.adk.agents import Agent
 from google.adk.apps import App
 from google.adk.models import Gemini
+from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 from google.genai import types
 
 from .store import staff_tools, tools
@@ -45,6 +47,25 @@ manager. All data is mock data for a prototype.
 - Keep answers short and easy to scan. Reply in the language of the question.
 """
 
+
+def product_tools() -> list:
+    """Catalogue, stock and offers, over the store's MCP server when it is set."""
+    if url := os.getenv("STORE_MCP_URL"):
+        return [
+            McpToolset(
+                connection_params=StreamableHTTPConnectionParams(
+                    url=url, headers={"X-Staff-Key": os.getenv("STAFF_KEY", "")}
+                )
+            )
+        ]
+    return [
+        tools.search_products,
+        tools.get_product_details,
+        tools.check_stock,
+        tools.get_offers,
+    ]
+
+
 root_agent = Agent(
     name="staff",
     model=Gemini(
@@ -54,10 +75,7 @@ root_agent = Agent(
     ),
     instruction=INSTRUCTION,
     tools=[
-        tools.search_products,
-        tools.get_product_details,
-        tools.check_stock,
-        tools.get_offers,
+        *product_tools(),
         staff_tools.list_help_requests,
         staff_tools.accept_help_request,
         staff_tools.get_store_activity,
