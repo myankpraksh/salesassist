@@ -62,10 +62,15 @@ ENV_VARS="${ENV_VARS},STAFF_KEY=${STAFF_KEY}"
 # The staff web app: Google client id, the managers who are always allowed in, and the cookie
 # secret. Each keeps the value already on the Cloud Run service when not given here, so a
 # deploy never signs everybody out.
+PY=""
+# Git Bash on Windows has no working python3; fall back to uv's Python.
+for candidate in "python3" "python" "uv run --no-project --quiet python"; do
+  if $candidate -c 'import sys' >/dev/null 2>&1; then PY="$candidate"; break; fi
+done
 CURRENT_ENV="$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json 2>/dev/null |
-  python3 -c 'import json,sys; env=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env",[]); print(json.dumps({e["name"]: e.get("value","") for e in env}))' 2>/dev/null || echo '{}')"
+  ${PY:-python3} -c 'import json,sys; env=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env",[]); print(json.dumps({e["name"]: e.get("value","") for e in env}))' 2>/dev/null || echo '{}')"
 current() { # name -> value on the service, or empty
-  python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],""))' "$CURRENT_ENV" "$1" 2>/dev/null || true
+  ${PY:-python3} -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],""))' "$CURRENT_ENV" "$1" 2>/dev/null || true
 }
 GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-$(current GOOGLE_CLIENT_ID)}"
 BOOTSTRAP_MANAGERS="${BOOTSTRAP_MANAGERS:-$(current BOOTSTRAP_MANAGERS)}"

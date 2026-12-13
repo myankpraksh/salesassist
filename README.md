@@ -106,7 +106,8 @@ Run these in Cloud Shell, from this folder.
 
 ```bash
 bash scripts/deploy.sh YOUR_PROJECT_ID              # shopper app on Cloud Run
-bash scripts/setup_knowledge.sh YOUR_PROJECT_ID     # data store, then deploy.sh again
+bash scripts/setup_knowledge.sh YOUR_PROJECT_ID     # creates the data store
+STORE_BACKEND=firestore uv run python scripts/sync_knowledge.py YOUR_PROJECT_ID   # loads the documents, then deploy.sh again
 bash scripts/deploy_staff.sh YOUR_PROJECT_ID APP_ID # staff agent in Gemini Enterprise
 ```
 

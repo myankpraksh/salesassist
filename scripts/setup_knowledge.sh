@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# Puts the spec sheets and offer terms into a Gemini Enterprise data store
-# (Agent Search). Safe to run again after documents change.
+# Creates the Gemini Enterprise data store (Agent Search) the shopper agent searches.
+# The documents come from the knowledge service: after this, run
+#   STORE_BACKEND=firestore uv run python scripts/sync_knowledge.py PROJECT_ID
+# Safe to run again.
 # Usage (Cloud Shell): bash scripts/setup_knowledge.sh YOUR_PROJECT_ID
 set -euo pipefail
 
 PROJECT="${1:?Usage: bash scripts/setup_knowledge.sh PROJECT_ID}"
 STORE="salesassist-knowledge"
-BUCKET="gs://${PROJECT}-salesassist-knowledge"
 BASE="https://discoveryengine.googleapis.com/v1/projects/${PROJECT}/locations/global/collections/default_collection"
 cd "$(dirname "$0")/.."
 
 gcloud config set project "$PROJECT"
-gcloud services enable discoveryengine.googleapis.com storage.googleapis.com
+gcloud services enable discoveryengine.googleapis.com
 
 api() { # method url [json]
   curl -sS --fail-with-body -X "$1" "$2" \
@@ -19,11 +20,6 @@ api() { # method url [json]
     -H "X-Goog-User-Project: ${PROJECT}" \
     -H "Content-Type: application/json" ${3:+-d "$3"}
 }
-
-echo "== Uploading documents"
-gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 ||
-  gcloud storage buckets create "$BUCKET" --location=us-central1 --uniform-bucket-level-access
-gcloud storage cp knowledge/*.html "$BUCKET/"
 
 echo "== Data store"
 if ! api GET "${BASE}/dataStores/${STORE}" | grep -q '"name"'; then
@@ -41,10 +37,6 @@ if ! api GET "${BASE}/dataStores/${STORE}" | grep -q '"name"'; then
   sleep 30
 fi
 
-echo "== Importing (indexing takes a few minutes)"
-api POST "${BASE}/dataStores/${STORE}/branches/default_branch/documents:import" "{
-  \"gcsSource\": {\"inputUris\": [\"${BUCKET}/*.html\"], \"dataSchema\": \"content\"},
-  \"reconciliationMode\": \"FULL\"
-}"
-echo
-echo "Done. Now run: bash scripts/deploy.sh ${PROJECT}"
+echo "Data store ready. Now load the documents:"
+echo "  STORE_BACKEND=firestore uv run python scripts/sync_knowledge.py ${PROJECT}"
+echo "then: bash scripts/deploy.sh ${PROJECT}"

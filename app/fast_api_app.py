@@ -234,7 +234,8 @@ async def voice(websocket: WebSocket, display_id: str, uid: str, sid: str = "") 
                     parts=[
                         types.Part(
                             text="(The shopper just opened this display. Greet them in "
-                            "one short Hinglish sentence naming the product.)"
+                            "one short, warm sentence in simple English naming the product. Use the "
+                            "shopper's own language from their first words.)"
                         )
                     ],
                 )
