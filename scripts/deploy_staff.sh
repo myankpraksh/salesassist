@@ -62,6 +62,8 @@ if [ -z "$APP_ID" ]; then
   exit 0
 fi
 
+NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
+
 # Accept a short app ID or the full resource name.
 case "$APP_ID" in
   projects/*) ;;
@@ -69,7 +71,6 @@ case "$APP_ID" in
 esac
 
 echo "== Letting Gemini Enterprise call the agent"
-NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 for role in roles/aiplatform.user roles/aiplatform.viewer; do
   gcloud projects add-iam-policy-binding "$PROJECT" --condition=None --quiet --role "$role" \
     --member "serviceAccount:service-${NUMBER}@gcp-sa-discoveryengine.iam.gserviceaccount.com" >/dev/null ||
