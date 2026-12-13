@@ -229,6 +229,7 @@ def test_upsert_requests(monkeypatch):
     method, url, kw = seen[-1]
     assert method == "POST" and kw["params"] == {"documentId": "a"}
     assert kw["json"]["content"]["mimeType"] == "text/html" and kw["json"]["id"] == "a"
+    assert kw["json"]["structData"] == {"title": "A <b>", "kind": "faq"}
     knowledge._remote_upsert(doc, create=False)
     method, url, kw = seen[-1]
     assert method == "PATCH" and kw["params"] == {"allowMissing": "true"}

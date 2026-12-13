@@ -196,7 +196,11 @@ def _remote_upsert(doc: dict, create: bool) -> None:
         "mimeType": "text/html",
         "rawBytes": base64.b64encode(to_html(doc["title"], doc["body"]).encode()).decode(),
     }
-    body = {"id": doc["id"], "content": content}
+    body = {
+        "id": doc["id"],
+        "structData": {"title": doc["title"], "kind": doc.get("kind", "other")},
+        "content": content,
+    }
     if create:
         try:
             _call("POST", base, params={"documentId": doc["id"]}, json=body)

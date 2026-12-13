@@ -31,20 +31,17 @@ rm -f staff/.env
 
 ENV_VARS="GOOGLE_GENAI_USE_ENTERPRISE=TRUE,STORE_BACKEND=firestore,STORE_PROJECT=${PROJECT}"
 if [ -n "${STAFF_MODEL:-}" ]; then ENV_VARS="${ENV_VARS},STAFF_MODEL=${STAFF_MODEL}"; fi
-DATA_STORE="projects/${PROJECT}/locations/global/collections/default_collection/dataStores/salesassist-knowledge"
-if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
-  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
-  -H "X-Goog-User-Project: ${PROJECT}" | grep -q '"name"'; then
-  ENV_VARS="${ENV_VARS},KNOWLEDGE_DATA_STORE=${DATA_STORE}"
-fi
-
-# Use the store's MCP server on Cloud Run for catalogue, stock and offers.
+# Use the store's MCP server and knowledge data store from the shopper Cloud Run service.
 SHOP="$(gcloud run services describe salesassist --region "$REGION" --format=json 2>/dev/null |
   python3 -c 'import json,sys
 s=json.load(sys.stdin)
 env={e["name"]:e.get("value","") for e in s["spec"]["template"]["spec"]["containers"][0].get("env",[])}
+parts=[]
 if env.get("STAFF_KEY"):
-    print("STORE_MCP_URL=" + s["status"]["url"] + "/mcp/,STAFF_KEY=" + env["STAFF_KEY"])' || true)"
+    parts += ["STORE_MCP_URL=" + s["status"]["url"] + "/mcp/", "STAFF_KEY=" + env["STAFF_KEY"]]
+if env.get("KNOWLEDGE_DATA_STORE"):
+    parts += ["KNOWLEDGE_DATA_STORE=" + env["KNOWLEDGE_DATA_STORE"]]
+print(",".join(parts))' || true)"
 if [ -n "$SHOP" ]; then
   ENV_VARS="${ENV_VARS},${SHOP}"
 fi

@@ -80,9 +80,9 @@ if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$BOOTSTRAP_MANAGERS" ]; then
   echo "NOTE: set GOOGLE_CLIENT_ID and BOOTSTRAP_MANAGERS (comma separated emails) to let people sign in to /staff."
 fi
 
-# Use the knowledge data store if scripts/setup_knowledge.sh has created it.
+# Use the knowledge data store if already configured or created by setup_knowledge.sh.
 DATA_STORE="projects/${PROJECT}/locations/global/collections/default_collection/dataStores/salesassist-knowledge"
-if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
+if [ -n "$(current KNOWLEDGE_DATA_STORE)" ] || curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
   -H "X-Goog-User-Project: ${PROJECT}" | grep -q '"name"'; then
   echo "== Using the knowledge data store"
