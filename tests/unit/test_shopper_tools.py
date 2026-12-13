@@ -64,6 +64,16 @@ async def test_fridge_under_25000():
     assert all(p["category"] == "refrigerator" for p in result["products"])
 
 
+async def test_a_use_case_does_not_hide_models_inside_the_budget():
+    """"Family" fridges are the big ones, but the shopper's budget is the hard limit."""
+    result = await tools.search_products(
+        category="fridge", max_price=25000, use_case="large family"
+    )
+    assert result["status"] == "ok"
+    assert set(skus(result)) == {"RF-TAVIRA-190", "RF-TAVIRA-215"}
+    assert "only match the budget" in result["message"]
+
+
 @pytest.mark.parametrize(
     ("said", "category"),
     [

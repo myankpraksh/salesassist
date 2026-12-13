@@ -11,7 +11,6 @@ Nothing here builds a model client at import time.
 
 import asyncio
 import logging
-import os
 import re
 import uuid
 from collections import OrderedDict
@@ -44,14 +43,9 @@ class AssistantBody(BaseModel):
 
 
 def build_model():
-    from google.adk.models import Gemini
-    from google.genai import types
+    from app.services import model_fallback
 
-    return Gemini(
-        model=os.getenv("STAFF_MODEL", "gemini-3.8-flash"),
-        client_kwargs={"enterprise": True, "location": "global"},
-        retry_options=types.HttpRetryOptions(attempts=2),
-    )
+    return model_fallback.build_model()
 
 
 def build_runner(model=None):
@@ -60,11 +54,14 @@ def build_runner(model=None):
     from google.adk.runners import Runner
     from google.adk.sessions import InMemorySessionService
 
+    from app.services import model_fallback
+
     agent = Agent(
         name="staff_assistant",
         model=model or build_model(),
         instruction=agent_tools.INSTRUCTION_WEB,
         tools=agent_tools.web_tools(),
+        generate_content_config=model_fallback.fast_config(),
     )
     return Runner(app_name=APP_NAME, agent=agent, session_service=InMemorySessionService())
 

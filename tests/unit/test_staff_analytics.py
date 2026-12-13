@@ -312,7 +312,7 @@ async def test_summary_uses_the_numbers(store, monkeypatch):
         return "- people wanted gaming laptops"
 
     monkeypatch.setattr(analytics, "_summarise", fake)
-    assert await analytics.summary_text("7d") == "- people wanted gaming laptops"
+    assert await analytics.summary_text("7d") == "\u2022 people wanted gaming laptops"
     assert seen["totals"]["visits"] == 3 and seen["reasons"] == [{"reason": "too costly", "count": 2}]
     assert {w["wanted"] for w in seen["wanted"]} == {"gaming laptop", "chromebook"}
     assert len(seen["sample_visits"]) == 3 and "session_id" not in str(seen["sample_visits"])

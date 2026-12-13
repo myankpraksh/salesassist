@@ -230,6 +230,16 @@ async def display_products() -> dict[str, str]:
         return {}
 
 
+def effective_outcome(found: dict | None, reserved: bool, rep_requested: bool) -> str | None:
+    """How a visit ended. A checkout is a fact, so it wins; then what the agent recorded;
+    otherwise a rep call means handed to a rep. None when nothing says."""
+    if reserved:
+        return "bought_or_reserved"
+    if found and found.get("outcome"):
+        return found["outcome"]
+    return "handed_to_rep" if rep_requested else None
+
+
 def shopper_label(uid: str) -> str:
     return (uid or "")[:14]
 
@@ -281,7 +291,9 @@ async def list_visits(
                 "products_viewed": skus,
                 "reserved": doc["session_id"] in ordered,
                 "rep_requested": doc["session_id"] in requested,
-                "outcome": found["outcome"] if found else None,
+                "outcome": effective_outcome(
+                    found, doc["session_id"] in ordered, doc["session_id"] in requested
+                ),
                 "wanted": found.get("wanted", "") if found else "",
                 "reason": found.get("reason", "") if found else "",
                 "cost_inr": round(sum(s.get("cost_inr", 0) for s in stints), 2),

@@ -130,6 +130,8 @@ async def _build(r: DateRange) -> dict:
     ]
     outcomes = await visits.latest_outcomes(r.since)
     names = await visits.display_products()
+    ordered_sessions = {o.get("session_id") for o in orders if o.get("session_id")}
+    requested_sessions = {q.get("session_id") for q in requests if q.get("session_id")}
 
     def local(ts: float) -> datetime:
         return datetime.fromtimestamp(ts, tz)
@@ -186,9 +188,12 @@ async def _build(r: DateRange) -> dict:
             entry["seconds"] += stint.get("seconds", 0)
             entry["_sessions"].add(doc["session_id"])
         found = outcomes.get(doc["session_id"])
+        final = visits.effective_outcome(
+            found, doc["session_id"] in ordered_sessions, doc["session_id"] in requested_sessions
+        )
+        if final in outcome_counts:
+            outcome_counts[final] += 1
         if found:
-            if found.get("outcome") in outcome_counts:
-                outcome_counts[found["outcome"]] += 1
             reason = str(found.get("reason", "")).strip().lower()
             if reason and found.get("outcome") != "bought_or_reserved":
                 reasons[reason] += 1
@@ -282,18 +287,31 @@ async def visit_list(
 # ---- the written summary -----------------------------------------------------------------
 
 
-def _summarise(data: dict) -> str:
-    from google import genai
+def tidy_summary(text: str) -> str:
+    """Plain bullet lines: no markdown stars and no 'Here is the summary' lead-in."""
+    lines = []
+    for raw in (text or "").replace("**", "").replace("`", "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line[:2] in ("* ", "- ", "• "):
+            line = "• " + line[2:].strip()
+        elif not lines and line.endswith(":"):
+            continue
+        lines.append(line)
+    return "\n".join(lines)
 
-    client = genai.Client(enterprise=True, location="global")
+
+def _summarise(data: dict) -> str:
+    from app.services import model_fallback
+
     prompt = (
         "You are helping a store manager. In at most four short bullet points, say "
         "what shoppers wanted, why some did not buy, and one thing to do next. Use "
         "only this data, do not invent numbers, and say if there is too little data."
         "\n\n" + json.dumps(data, default=str)
     )
-    model = os.getenv("SUMMARY_MODEL", "gemini-3.8-flash")
-    return client.models.generate_content(model=model, contents=prompt).text
+    return model_fallback.generate_text(prompt, os.getenv("SUMMARY_MODEL", "gemini-3.8-flash"))
 
 
 async def summary_text(preset: str = "today", from_: str = "", to: str = "", display: str = "") -> str:
@@ -325,7 +343,7 @@ async def summary_text(preset: str = "today", from_: str = "", to: str = "", dis
         ],
     }
     try:
-        return await asyncio.to_thread(_summarise, payload)
+        return tidy_summary(await asyncio.to_thread(_summarise, payload))
     except Exception as error:
         log.exception("Summary failed")
         raise SummaryError("Could not write the summary right now") from error

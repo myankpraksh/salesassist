@@ -222,7 +222,7 @@ function showCard(name, data) {
     }
   } else if (name === "search_store_knowledge" && Array.isArray(data.results) && data.results.length) {
     const titles = [...new Set(data.results.map((r) => r && r.title).filter(Boolean))];
-    if (titles.length) card("Source", "source").append(el("p", titles.slice(0, 2).join(" · ")));
+    if (titles.length) card("Source", "source").append(el("p", titles.slice(0, 1).join(" · ")));
   } else if (name === "call_rep" && ok) {
     card("Sales rep", "rep").append(el("p", "A rep is on the way to this display."));
   }

@@ -17,6 +17,15 @@ def _load() -> dict:
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
 
+# Everyday words for a category, so "fridge" finds refrigerators in the staff search too.
+QUERY_WORDS = {
+    "fridge": "refrigerator", "fridges": "refrigerator", "mobile": "phone", "mobiles": "phone",
+    "smartphone": "phone", "television": "tv", "televisions": "tv", "washer": "washing",
+    "earphones": "audio", "headphones": "audio", "speaker": "audio", "watch": "smartwatch",
+    "aircon": "ac", "notebook": "laptop",
+}
+
+
 def _haystack(product: dict) -> str:
     parts = [
         product["sku"],
@@ -46,7 +55,7 @@ class Catalog:
         """Active products, optionally of one category and matching every word of q
         (in the SKU, name, brand, category, family or use cases). Catalogue order."""
         category = category.strip().lower().replace(" ", "_")
-        words = q.lower().split()
+        words = [QUERY_WORDS.get(w, w) for w in q.lower().split()]
         found = []
         for product in self._products.values():
             if not product.get("active", True):

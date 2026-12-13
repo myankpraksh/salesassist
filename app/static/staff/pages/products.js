@@ -35,7 +35,7 @@ export default {
       chips, countEl, grid);
 
     function drawChips() {
-      const all = [["", "All"], ...categories.map((c) => [c, c.length <= 3 ? c.toUpperCase() : c.charAt(0).toUpperCase() + c.slice(1)])];
+      const all = [["", "All"], ...categories.map((c) => [c, c.length <= 3 ? c.toUpperCase() : (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_/g, " ")])];
       chips.replaceChildren(...all.map(([v, l]) => h("button", { type: "button", class: "chip", "aria-pressed": String(v === category), onclick: () => { category = v; sync(); } }, l)));
     }
     function sync() { ctx.setQuery({ q, category }); drawChips(); load(); }
@@ -45,7 +45,7 @@ export default {
       const mine = ++seq;
       grid.replaceChildren(ui.loading());
       try {
-        const p = new URLSearchParams({ limit: 60 });
+        const p = new URLSearchParams({ limit: 500 });
         if (q) p.set("q", q);
         if (category) p.set("category", category);
         const d = await ctx.api(`/products?${p}`);

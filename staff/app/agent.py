@@ -31,7 +31,7 @@ from google.adk.apps import App
 from google.adk.models import Gemini
 from google.genai import types
 
-from app.services import agent_tools
+from app.services import agent_tools, model_fallback
 
 MODEL = os.getenv("STAFF_MODEL", "gemini-3.8-flash")
 
@@ -39,11 +39,8 @@ INSTRUCTION = agent_tools.INSTRUCTION_AGENT
 
 root_agent = Agent(
     name="staff",
-    model=Gemini(
-        model=MODEL,
-        client_kwargs={"enterprise": True, "location": "global"},
-        retry_options=types.HttpRetryOptions(attempts=3),
-    ),
+    model=model_fallback.build_model(),
+    generate_content_config=model_fallback.fast_config(),
     instruction=INSTRUCTION,
     tools=agent_tools.agent_tools(),
 )

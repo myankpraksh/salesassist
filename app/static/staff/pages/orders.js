@@ -145,7 +145,7 @@ export default {
             h("dt", {}, `SGST (${g.rate_pct / 2}%)`), h("dd", { class: "tabular" }, fmt.rupees(g.sgst_inr)),
             h("dt", {}, `Total GST (${g.rate_pct}%)`), h("dd", { class: "tabular" }, fmt.rupees(g.total_gst_inr)))));
       }
-      if ((o.emi || []).length) content.append(h("p", { class: "muted" }, "EMI options: " + o.emi.map((e) => `${e.months} months at ${fmt.rupees(e.monthly_inr)} a month${e.no_cost ? " (no cost)" : ""}`).join("; ")));
+      if ((o.emi || []).length) content.append(h("p", { class: "muted" }, "EMI options: " + o.emi.map((e) => `${e.months} months at ${fmt.rupees(e.monthly_inr)} a month${e.no_cost ? " (no cost)" : ""}${e.bank ? " with " + e.bank : ""}`).join("; ")));
       const pay = [];
       if (o.payment && o.payment.bank) pay.push(`Bank: ${o.payment.bank}${o.payment.instrument ? " " + o.payment.instrument.replace(/_/g, " ") : ""}`);
       if (o.paid) pay.push(`Paid by ${String(o.paid.method).toUpperCase()} on ${fmt.dateTime(o.paid.at)}${o.paid.ref ? ", reference " + o.paid.ref : ""}`);

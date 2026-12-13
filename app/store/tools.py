@@ -477,6 +477,15 @@ async def search_products(
         "brand": wanted_brand or None,
     }
 
+    relaxed_note = ""
+    if not matches and use and budget:
+        # A use-case tag such as "large family" can rule out every cheap model. The budget
+        # is the hard limit, so show what fits it and say the use case was not matched.
+        in_budget = [p for p in pool if p["price_inr"] <= budget]
+        if in_budget:
+            matches = in_budget
+            relaxed_note = f" None is made for {use}, so these only match the budget; say so."
+
     if not matches:
         # Nothing fits. Offer the nearest options and say plainly what was relaxed.
         if by_use:
@@ -511,7 +520,8 @@ async def search_products(
     matches.sort(key=order)
     shown = matches[:limit]
     return _ok(
-        f"{len(matches)} match. Recommend the first one or two; say if one is not in stock now.",
+        f"{len(matches)} match. Recommend the first one or two; say if one is not in stock now."
+        + relaxed_note,
         products=await _items(shown),
         total_matches=len(matches),
         filters=echo,
