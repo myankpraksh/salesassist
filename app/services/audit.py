@@ -33,7 +33,7 @@ async def record(
         "action": action,
         "entity": entity,
         "entity_id": str(entity_id),
-        "summary": summary[:300],
+        "summary": (f"{summary} (admin {actor['by']} acting as this person)" if actor.get("by") else summary)[:300],
         "before": json.dumps(before, default=str) if before is not None else "",
         "after": json.dumps(after, default=str) if after is not None else "",
     }

@@ -564,6 +564,7 @@ async function enterApp(me) {
   role.className = `badge role ${me.role}`;
   $("store-name").textContent = state.storeName || "Demo Store 12";
   buildNav();
+  setupSwitcher(me).catch((e) => console.error(e));
   if (me.role === "manager") {
     api("/settings").then((s) => { const n = s && s.store && s.store.name; if (n) { state.storeName = n; $("store-name").textContent = n; } }).catch(() => {});
   }
@@ -583,6 +584,42 @@ async function enterApp(me) {
     });
   }
   route();
+}
+async function setupSwitcher(me) {
+  const wrap = $("switch-wrap"), sel = $("switch"), banner = $("acting-banner");
+  async function switchTo(email) {
+    try {
+      await api("/switch", { method: "POST", body: { email } });
+      const fresh = await api("/me");
+      location.hash = "#/requests";
+      enterApp(fresh);
+    } catch (e) {
+      toast(e.message || "Could not switch", "error");
+    }
+  }
+  banner.replaceChildren();
+  banner.hidden = !me.acting_as;
+  if (me.acting_as) {
+    banner.append(document.createTextNode(`Testing as ${me.name} (${me.role}). You see exactly what this person sees.`));
+    const back = document.createElement("button");
+    back.type = "button"; back.textContent = "Switch back to my account";
+    back.addEventListener("click", () => switchTo(""));
+    banner.append(back);
+  }
+  wrap.hidden = !me.can_switch;
+  if (!me.can_switch) return;
+  const data = await api("/switch-users");
+  sel.replaceChildren();
+  const mine = document.createElement("option");
+  mine.value = ""; mine.textContent = `${data.admin.name} (you, ${data.admin.role})`;
+  sel.append(mine);
+  for (const p of data.people) {
+    const o = document.createElement("option");
+    o.value = p.email; o.textContent = `${p.name}, ${p.role}${p.demo ? " (test)" : ""}`;
+    sel.append(o);
+  }
+  sel.value = me.acting_as ? me.email : "";
+  sel.onchange = () => switchTo(sel.value);
 }
 async function signOut() {
   try { await api("/logout", { method: "POST", noAuth: true }); } catch { /* ignore */ }

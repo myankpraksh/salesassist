@@ -10,6 +10,7 @@ class Actor(TypedDict, total=False):
     name: str
     role: str  # "rep" | "manager" | "system"
     via: str  # "web" | "agent" | "system"
+    by: str  # set when an admin is acting as this person (switch user)
 
 
 def system_actor(name: str = "system") -> Actor:

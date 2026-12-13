@@ -29,11 +29,16 @@
         <span id="store-name" class="store-name"></span>
       </div>
       <div class="who">
+        <label id="switch-wrap" class="switch" hidden>
+          <span class="switch-label">View as</span>
+          <select id="switch" aria-label="Switch to another person to test their view"></select>
+        </label>
         <span id="who-name" class="who-name"></span>
         <span id="who-role" class="badge role"></span>
         <button id="signout" type="button" class="btn small ghost">Sign out</button>
       </div>
     </header>
+    <div id="acting-banner" class="acting-banner" role="status" hidden></div>
     <nav id="nav" class="nav" aria-label="Main"></nav>
     <main id="main" class="main" tabindex="-1"></main>
   </div>

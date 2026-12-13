@@ -296,7 +296,9 @@ async def test_team_service_rules(store):
 async def test_seeding_adds_bootstrap_managers(store):
     await team.ensure_seeded()
     await team.ensure_seeded()
-    assert list(store.data["staff"]) == [BOSS]
+    people = list(store.data["staff"])
+    assert BOSS in people and people.count(BOSS) == 1
+    assert len(people) == 1 + len(team.DEMO_USERS)  # the boss and the made-up test people
 
 
 # ---- agent codes -----------------------------------------------------------------------------

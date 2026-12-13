@@ -383,3 +383,12 @@ svg.chart { display: block; max-width: 100%; overflow: visible; }
   .chip { flex: none; }
 }
 @media (max-width: 520px) { .range-bar .summary-field { flex: 1 1 100%; } .summary-field .btn { width: 100%; } .range-bar .grow { display: none; } }
+
+/* Admin: switch to another person to test their view */
+.switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.switch-label { color: var(--muted); }
+.switch select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); max-width: 34ch; }
+.acting-banner { grid-column: 1 / -1; background: var(--accent-soft); color: var(--accent); padding: 8px 16px; font-size: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.acting-banner button { font: inherit; font-size: 13px; padding: 2px 10px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.app:has(#acting-banner:not([hidden])) { grid-template-rows: auto auto 1fr; }
+@media (max-width: 640px) { .switch-label { display: none; } .switch select { max-width: 16ch; } }

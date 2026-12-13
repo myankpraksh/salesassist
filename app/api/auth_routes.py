@@ -3,7 +3,9 @@
   GET  /staff/api/config   public: {"google_client_id", "dev_login"}
   POST /staff/api/login    {"credential": "<Google ID token>"} -> {"email","name","role","picture"}
   GET  /staff/api/me       the same object, or 401
-  POST /staff/api/logout   clears the cookie
+  POST /staff/api/logout   clears the cookies
+  GET  /staff/api/switch-users   admins only: the people an admin can switch to
+  POST /staff/api/switch   admins only: {"email": "<person>"} to act as them, "" to go back
   GET  /staff, /staff/{page}   the app shell (app/static/staff/index.html); /rep and /manager go to /staff
 """
 
@@ -76,18 +78,77 @@ async def login(request: Request, body: LoginBody):
     return response
 
 
+async def _me_out(request: Request) -> dict:
+    real = await auth.real_identity(request)
+    found = await auth.identify(request)
+    if not real or not found:
+        raise HTTPException(401, "Sign in first")
+    out = _person_out(*found)
+    out["can_switch"] = auth.is_admin(real[0])
+    if out["can_switch"]:
+        out["admin"] = {"email": real[0]["email"], "name": real[0]["name"]}
+    out["acting_as"] = bool(found[0].get("by"))
+    return out
+
+
 @router.get("/staff/api/me")
 async def me(request: Request) -> dict:
-    found = await auth.identify(request)
-    if not found:
+    return await _me_out(request)
+
+
+@router.get("/staff/api/switch-users")
+async def switch_users(request: Request) -> dict:
+    real = await auth.real_identity(request)
+    if not real:
         raise HTTPException(401, "Sign in first")
-    return _person_out(*found)
+    if not auth.is_admin(real[0]):
+        raise HTTPException(403, "Admins only")
+    people = [p for p in await team.list_people() if p["active"] and p["email"] != real[0]["email"]]
+    return {
+        "admin": {"email": real[0]["email"], "name": real[0]["name"], "role": real[0]["role"]},
+        "people": [
+            {"email": p["email"], "name": p["name"], "role": p["role"], "demo": p["demo"]} for p in people
+        ],
+    }
+
+
+class SwitchBody(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    email: str = ""
+
+
+@router.post("/staff/api/switch")
+async def switch(request: Request, body: SwitchBody):
+    auth.check_csrf(request)
+    real = await auth.real_identity(request)
+    if not real:
+        raise HTTPException(401, "Sign in first")
+    admin = real[0]
+    if not auth.is_admin(admin):
+        raise HTTPException(403, "Admins only")
+    target = team.normalise(body.email)
+    summary = "Switched back to their own account"
+    if target and target != admin["email"]:
+        person = await team.get_person(target)
+        if not person or not person["active"]:
+            raise HTTPException(404, "That person is not on the team or is deactivated")
+        summary = f"Switched to {person['name']} ({person['role']})"
+    else:
+        target = ""
+    try:
+        await audit.record(admin, "other", "team", target or admin["email"], summary)
+    except Exception:
+        log.warning("Could not audit the switch", exc_info=True)
+    response = JSONResponse({"ok": True})
+    auth.set_acting_as(response, request, target)
+    return response
 
 
 @router.post("/staff/api/logout")
 async def logout(request: Request, _: None = Depends(auth.check_csrf)):
     response = JSONResponse({"ok": True})
     auth.clear_session(response, request)
+    auth.set_acting_as(response, request, "")
     return response
 
 

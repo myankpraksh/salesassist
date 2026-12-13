@@ -27,6 +27,7 @@ from app.services.common import Actor
 log = logging.getLogger("salesassist")
 
 COOKIE = "sa_staff"
+AS_COOKIE = "sa_as"  # admin only: the email of the person they are acting as
 MAX_AGE = 8 * 60 * 60
 CSRF_HEADER = "x-requested-with"
 CSRF_VALUE = "sa"
@@ -135,8 +136,8 @@ async def verify_google_credential(credential: str) -> dict:
 # ---- who is calling ------------------------------------------------------------------
 
 
-async def identify(request: Request) -> tuple[Actor, str] | None:
-    """The signed in person and their picture, or None. The role comes from the team now."""
+async def real_identity(request: Request) -> tuple[Actor, str] | None:
+    """The person who really signed in (never the switched-to person)."""
     dev = _dev_actor()
     if dev:
         return dev, ""
@@ -150,6 +151,56 @@ async def identify(request: Request) -> tuple[Actor, str] | None:
     person = await team.get_person(email) or {}
     name = person.get("name") or session.get("n") or email
     return {"email": email, "name": name, "role": role, "via": "web"}, session.get("p", "")
+
+
+def is_admin(actor: Actor) -> bool:
+    """Admins are the bootstrap managers. Only they can switch to another person."""
+    return actor.get("role") == "manager" and team.is_bootstrap(actor.get("email", ""))
+
+
+def set_acting_as(response: Response, request: Request, email: str) -> None:
+    if not email:
+        response.delete_cookie(AS_COOKIE, path="/", httponly=True, samesite="lax", secure=is_https(request))
+        return
+    response.set_cookie(
+        AS_COOKIE,
+        _serializer().dumps({"as": email}),
+        max_age=MAX_AGE,
+        httponly=True,
+        samesite="lax",
+        secure=is_https(request),
+        path="/",
+    )
+
+
+def _read_acting_as(request: Request) -> str:
+    token = request.cookies.get(AS_COOKIE)
+    if not token:
+        return ""
+    try:
+        data = _serializer().loads(token, max_age=MAX_AGE)
+    except BadSignature:
+        return ""
+    return str(data.get("as", "")).lower() if isinstance(data, dict) else ""
+
+
+async def identify(request: Request) -> tuple[Actor, str] | None:
+    """The caller. For an admin who switched user this is the person they switched to, with
+    `by` set to the admin's email; the role is whatever that person has now."""
+    found = await real_identity(request)
+    if not found:
+        return None
+    actor, picture = found
+    target = _read_acting_as(request)
+    if target and is_admin(actor) and target != actor["email"]:
+        role = await team.role_of(target)
+        person = await team.get_person(target) if role else None
+        if role and person:
+            return (
+                {"email": target, "name": person["name"], "role": role, "via": "web", "by": actor["email"]},
+                "",
+            )
+    return actor, picture
 
 
 def check_csrf(request: Request) -> None:

@@ -26,6 +26,13 @@ COLLECTION = "staff"
 CODES = "agent_codes"
 ROLES = ("rep", "manager")
 CODE_TTL_SECONDS = 10 * 60
+# Made-up people for testing. The .test domain can never be a real Google account, so nobody
+# can sign in as them: only an admin can switch to them (app/auth.py).
+DEMO_USERS = (
+    ("riya.sharma@demo.salesassist.test", "Riya Sharma", "rep"),
+    ("arjun.mehta@demo.salesassist.test", "Arjun Mehta", "rep"),
+    ("kavya.rao@demo.salesassist.test", "Kavya Rao", "manager"),
+)
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -56,6 +63,7 @@ def _view(person: dict) -> dict:
         "last_login": person.get("last_login"),
         "added_by": person.get("added_by", ""),
         "bootstrap": boot,
+        "demo": bool(person.get("demo")),
     }
 
 
@@ -71,11 +79,16 @@ def _new_person(email: str, name: str = "", role: str = "rep", added_by: str = "
 
 
 async def ensure_seeded() -> None:
-    """Make sure every bootstrap manager has a record, so they show in the team list."""
+    """Make sure every bootstrap manager and the made-up test people have a record."""
     store = get_docstore()
     for email in sorted(bootstrap_managers()):
         if await store.get(COLLECTION, email) is None:
             await store.set(COLLECTION, email, _new_person(email, role="manager", added_by="bootstrap"))
+    for email, name, role in DEMO_USERS:
+        if await store.get(COLLECTION, email) is None:
+            person = _new_person(email, name, role, added_by="demo seed")
+            person["demo"] = True
+            await store.set(COLLECTION, email, person)
 
 
 async def list_people() -> list[dict]:
