@@ -29,12 +29,20 @@ from google.genai import types
 load_dotenv()
 
 # The agent reads its settings at import time, so .env must be loaded first.
+from app import startup  # noqa: E402
 from app.agent import app as adk_app  # noqa: E402
+from app.api.admin import router as admin_router  # noqa: E402
+from app.api.assistant import router as assistant_router  # noqa: E402
+from app.api.auth_routes import router as auth_router  # noqa: E402
+from app.api.core import router as core_router  # noqa: E402
 from app.app_utils import services  # noqa: E402
-from app.backoffice import router as backoffice  # noqa: E402
 from app.live import Meter, to_messages  # noqa: E402
 from app.mcp_server import McpGate, build_server  # noqa: E402
-from app.store.repo import get_repo  # noqa: E402
+from app.services import planogram  # noqa: E402
+from app.services.common import new_id  # noqa: E402
+from app.services.visits import VisitTracker  # noqa: E402
+from app.store.docstore import get_docstore  # noqa: E402
+from app.systems import get_systems  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("salesassist")
@@ -50,7 +58,7 @@ ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    await get_repo().ensure_seeded()
+    await startup.ensure_seeded_all()
     app.state.sessions = services.get_session_service()
     app.state.runner = Runner(app=adk_app, session_service=app.state.sessions)
     app.state.active = 0
@@ -62,21 +70,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="SalesAssist", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-app.include_router(backoffice)
+app.include_router(auth_router)
+app.include_router(core_router)
+app.include_router(admin_router)
+app.include_router(assistant_router)
 mcp_gate = McpGate()
 app.mount("/mcp", mcp_gate)
 
 
 async def _display_info(display_id: str) -> dict | None:
-    repo = get_repo()
-    display = (await repo.get_displays()).get(display_id)
+    display = await planogram.get_display(display_id)  # None when retired or unknown
     if not display:
         return None
-    product = await repo.get_product(display["sku"])
+    product = (
+        await get_systems().catalog.get_product(display["sku"]) if display.get("sku") else None
+    )
     return {
         "display_id": display_id,
-        "name": product["name"],
-        "price_inr": product["price_inr"],
+        "name": product["name"] if product else display.get("name", "this display"),
+        "price_inr": product["price_inr"] if product else None,
     }
 
 
@@ -171,8 +183,12 @@ async def _upstream(websocket: WebSocket, queue: LiveRequestQueue) -> None:
             )
 
 
-async def _downstream(websocket: WebSocket, events, meter: Meter) -> None:
+async def _downstream(
+    websocket: WebSocket, events, meter: Meter, tracker: VisitTracker | None = None
+) -> None:
     async for event in events:
+        if tracker:
+            tracker.observe(event)  # Never raises, never waits.
         for message in to_messages(event, meter):
             if isinstance(message, bytes):
                 await websocket.send_bytes(message)
@@ -204,8 +220,10 @@ async def voice(websocket: WebSocket, display_id: str, uid: str, sid: str = "") 
     meter = Meter()
     started = time.time()
     session = None
+    tracker = None
     try:
         session, greet = await _open_session(state.sessions, uid, sid, display_id)
+        tracker = VisitTracker(session.id, uid, display_id, started)
         await websocket.send_text(
             json.dumps({"type": "ready", "session_id": session.id})
         )
@@ -229,7 +247,7 @@ async def voice(websocket: WebSocket, display_id: str, uid: str, sid: str = "") 
         )
         tasks = [
             asyncio.create_task(_upstream(websocket, queue)),
-            asyncio.create_task(_downstream(websocket, events, meter)),
+            asyncio.create_task(_downstream(websocket, events, meter, tracker)),
         ]
         done, pending = await asyncio.wait(
             tasks, timeout=MAX_SESSION_SECONDS, return_when=asyncio.FIRST_COMPLETED
@@ -253,22 +271,30 @@ async def voice(websocket: WebSocket, display_id: str, uid: str, sid: str = "") 
     finally:
         queue.close()
         state.active -= 1
+        with contextlib.suppress(Exception):
+            await websocket.close()
+        # Bookkeeping comes after the shopper is let go, and never raises.
         if session:
             try:
-                await get_repo().log_event(
-                    {
-                        "type": "conversation",
-                        "display_id": display_id,
-                        "session_id": session.id,
-                        "seconds": round(time.time() - started),
-                        "cost_inr": meter.cost_inr,
-                        "at": time.time(),
-                    }
+                await asyncio.wait_for(
+                    get_docstore().set(
+                        "events",
+                        new_id("e-"),
+                        {
+                            "type": "conversation",
+                            "display_id": display_id,
+                            "session_id": session.id,
+                            "seconds": round(time.time() - started),
+                            "cost_inr": meter.cost_inr,
+                            "at": time.time(),
+                        },
+                    ),
+                    5,
                 )
             except Exception:
                 log.warning("Could not log the conversation", exc_info=True)
-        with contextlib.suppress(Exception):
-            await websocket.close()
+        if tracker:
+            await tracker.save(meter.cost_inr)
 
 
 if __name__ == "__main__":

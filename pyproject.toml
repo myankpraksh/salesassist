@@ -18,6 +18,9 @@ dependencies = [
     "google-cloud-firestore>=2.20.0,<3.0.0",
     "segno>=1.6,<2",
     "mcp>=1.24,<2",
+    "tzdata>=2026.6",
+    "itsdangerous>=2.2.0",
+    "requests>=2.34.2",
 ]
 requires-python = ">=3.11,<3.14"
 

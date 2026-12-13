@@ -15,8 +15,13 @@
 
 """SalesAssist for reps and managers: a text agent in the Gemini Enterprise app.
 
-It runs on Agent Runtime. `app/store` is the same code the shopper voice agent
-uses; scripts/deploy_staff.sh copies it here before deploying.
+It runs on Agent Runtime and does what the staff web app does, with the same roles. The
+tools and the instruction are in app/services/agent_tools.py, the same ones the web
+assistant uses. scripts/deploy_staff.sh copies app/store, app/systems and app/services into
+staff/app/ before deploying (the copies are not committed), and the agent reads and writes
+the same Firestore data as the shopper app (STORE_BACKEND=firestore).
+
+People sign in by telling the agent a 6 digit code from the staff web app (Assistant page).
 """
 
 import os
@@ -24,47 +29,13 @@ import os
 from google.adk.agents import Agent
 from google.adk.apps import App
 from google.adk.models import Gemini
-from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
-from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 from google.genai import types
 
-from .store import staff_tools, tools
-from .store.knowledge import knowledge_tools
+from app.services import agent_tools
 
 MODEL = os.getenv("STAFF_MODEL", "gemini-3.8-flash")
 
-INSTRUCTION = """\
-You are SalesAssist for the staff of Demo Store 12: sales reps and the store
-manager. All data is mock data for a prototype.
-
-- Answer from the tools only. Never estimate prices, stock, offers or counts.
-- Specs, offers and stock: use the product tools. For offer terms and policy,
-  use the knowledge search if available and name the document you used.
-- Help requests: list them with each shopper's brief. Accept one only when the
-  rep says they are going, and use the name they give.
-- Why shoppers did not buy, or how a display is doing: call get_store_activity.
-  Report only what it returns. If there is little data, say so.
-- Keep answers short and easy to scan. Reply in the language of the question.
-"""
-
-
-def product_tools() -> list:
-    """Catalogue, stock and offers, over the store's MCP server when it is set."""
-    if url := os.getenv("STORE_MCP_URL"):
-        return [
-            McpToolset(
-                connection_params=StreamableHTTPConnectionParams(
-                    url=url, headers={"X-Staff-Key": os.getenv("STAFF_KEY", "")}
-                )
-            )
-        ]
-    return [
-        tools.search_products,
-        tools.get_product_details,
-        tools.check_stock,
-        tools.get_offers,
-    ]
-
+INSTRUCTION = agent_tools.INSTRUCTION_AGENT
 
 root_agent = Agent(
     name="staff",
@@ -74,13 +45,7 @@ root_agent = Agent(
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
     instruction=INSTRUCTION,
-    tools=[
-        *product_tools(),
-        staff_tools.list_help_requests,
-        staff_tools.accept_help_request,
-        staff_tools.get_store_activity,
-        *knowledge_tools(),
-    ],
+    tools=agent_tools.agent_tools(),
 )
 
 app = App(

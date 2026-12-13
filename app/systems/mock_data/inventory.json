@@ -1,0 +1,746 @@
+{
+  "locations": [
+    {
+      "location": "STORE-12-FLOOR",
+      "name": "Demo Store 12 sales floor",
+      "type": "sales_floor"
+    },
+    {
+      "location": "STORE-12-BACKROOM",
+      "name": "Demo Store 12 backroom",
+      "type": "backroom"
+    },
+    {
+      "location": "DC-HYD-01",
+      "name": "Hyderabad distribution centre",
+      "type": "warehouse"
+    }
+  ],
+  "stock": {
+    "CB-ASTER14-8": {
+      "floor": 4,
+      "backroom": 6,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "CB-ASTER14-16": {
+      "floor": 0,
+      "backroom": 3,
+      "warehouse": 4,
+      "reorder_point": 6
+    },
+    "LT-VOLT-G15": {
+      "floor": 2,
+      "backroom": 2,
+      "warehouse": 0,
+      "reorder_point": 5
+    },
+    "LT-VOLT-G16": {
+      "floor": 0,
+      "backroom": 1,
+      "warehouse": 8,
+      "reorder_point": 2
+    },
+    "LT-ASTER-S15": {
+      "floor": 1,
+      "backroom": 4,
+      "warehouse": 22,
+      "reorder_point": 3
+    },
+    "TV-NIMBUS-55": {
+      "floor": 1,
+      "backroom": 2,
+      "warehouse": 7,
+      "reorder_point": 4
+    },
+    "TV-NIMBUS-43": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 5
+    },
+    "AC-BRISA-1T3": {
+      "floor": 2,
+      "backroom": 5,
+      "warehouse": 4,
+      "reorder_point": 2
+    },
+    "AC-BRISA-15T5": {
+      "floor": 1,
+      "backroom": 4,
+      "warehouse": 20,
+      "reorder_point": 6
+    },
+    "AC-CALDEN-15T5W": {
+      "floor": 1,
+      "backroom": 3,
+      "warehouse": 24,
+      "reorder_point": 5
+    },
+    "AC-CALDEN-2T5W": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 7,
+      "reorder_point": 2
+    },
+    "AC-NYRA-WIN15T3": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 15,
+      "reorder_point": 4
+    },
+    "AC-KIVRA-2T3": {
+      "floor": 2,
+      "backroom": 6,
+      "warehouse": 0,
+      "reorder_point": 6
+    },
+    "RF-TAVIRA-190": {
+      "floor": 3,
+      "backroom": 8,
+      "warehouse": 11,
+      "reorder_point": 5
+    },
+    "RF-TAVIRA-215": {
+      "floor": 2,
+      "backroom": 5,
+      "warehouse": 22,
+      "reorder_point": 6
+    },
+    "RF-ZENOR-253": {
+      "floor": 1,
+      "backroom": 4,
+      "warehouse": 0,
+      "reorder_point": 6
+    },
+    "RF-ZENOR-345": {
+      "floor": 0,
+      "backroom": 2,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "RF-ORBEX-CV336": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 13,
+      "reorder_point": 6
+    },
+    "RF-VELTRO-650": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "WM-LUMIO-T65": {
+      "floor": 3,
+      "backroom": 10,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "WM-LUMIO-T9": {
+      "floor": 2,
+      "backroom": 6,
+      "warehouse": 4,
+      "reorder_point": 5
+    },
+    "WM-QUORRA-F7": {
+      "floor": 1,
+      "backroom": 3,
+      "warehouse": 12,
+      "reorder_point": 4
+    },
+    "WM-QUORRA-F10": {
+      "floor": 1,
+      "backroom": 2,
+      "warehouse": 12,
+      "reorder_point": 6
+    },
+    "WM-VOLT-SA8": {
+      "floor": 3,
+      "backroom": 12,
+      "warehouse": 9,
+      "reorder_point": 6
+    },
+    "WM-ASTER-WD85": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 2
+    },
+    "LT-ZENAIR14-8-256": {
+      "floor": 5,
+      "backroom": 8,
+      "warehouse": 21,
+      "reorder_point": 3
+    },
+    "LT-ZENAIR14-16-512": {
+      "floor": 3,
+      "backroom": 4,
+      "warehouse": 1,
+      "reorder_point": 3
+    },
+    "LT-KIVLITE15-8-512": {
+      "floor": 6,
+      "backroom": 10,
+      "warehouse": 1,
+      "reorder_point": 2
+    },
+    "LT-LUMWORK14-16-512": {
+      "floor": 4,
+      "backroom": 6,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "LT-LUMWORK14-32-1TB": {
+      "floor": 2,
+      "backroom": 3,
+      "warehouse": 0,
+      "reorder_point": 1
+    },
+    "LT-TAVSTD16-32-1TB": {
+      "floor": 2,
+      "backroom": 3,
+      "warehouse": 2,
+      "reorder_point": 2
+    },
+    "LT-TAVSTD16-64-2TB": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 2
+    },
+    "LT-ORBRPT16-16-512": {
+      "floor": 4,
+      "backroom": 5,
+      "warehouse": 3,
+      "reorder_point": 2
+    },
+    "LT-ORBRPT16-32-1TB": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "LT-BRIFLIP14-16-512": {
+      "floor": 3,
+      "backroom": 2,
+      "warehouse": 8,
+      "reorder_point": 3
+    },
+    "TB-CALKID8-4-64": {
+      "floor": 7,
+      "backroom": 9,
+      "warehouse": 40,
+      "reorder_point": 2
+    },
+    "TB-NYRAREAD10-4-128": {
+      "floor": 5,
+      "backroom": 6,
+      "warehouse": 15,
+      "reorder_point": 3
+    },
+    "TB-NYRAREAD10-6-256": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 23,
+      "reorder_point": 2
+    },
+    "TB-QUORCNV12-8-256": {
+      "floor": 3,
+      "backroom": 4,
+      "warehouse": 19,
+      "reorder_point": 3
+    },
+    "TB-QUORCNV12-12-512": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 1,
+      "reorder_point": 2
+    },
+    "PH-ZENOR-Z3-4-64": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 6
+    },
+    "PH-ZENOR-Z3-6-128": {
+      "floor": 6,
+      "backroom": 9,
+      "warehouse": 26,
+      "reorder_point": 2
+    },
+    "PH-KIVRA-K2-8-128": {
+      "floor": 5,
+      "backroom": 8,
+      "warehouse": 25,
+      "reorder_point": 5
+    },
+    "PH-KIVRA-K2-8-256": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 14,
+      "reorder_point": 4
+    },
+    "PH-LUMIO-PWR6-6-128": {
+      "floor": 7,
+      "backroom": 12,
+      "warehouse": 31,
+      "reorder_point": 4
+    },
+    "PH-BRISA-B5-8-256": {
+      "floor": 4,
+      "backroom": 5,
+      "warehouse": 15,
+      "reorder_point": 2
+    },
+    "PH-TAVIRA-T7-8-256": {
+      "floor": 5,
+      "backroom": 7,
+      "warehouse": 23,
+      "reorder_point": 4
+    },
+    "PH-TAVIRA-T7-12-512": {
+      "floor": 2,
+      "backroom": 3,
+      "warehouse": 24,
+      "reorder_point": 4
+    },
+    "PH-ORBEX-O9-8-256": {
+      "floor": 3,
+      "backroom": 4,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "PH-ORBEX-O9-12-512": {
+      "floor": 2,
+      "backroom": 2,
+      "warehouse": 21,
+      "reorder_point": 5
+    },
+    "PH-NYRA-N1-12-256": {
+      "floor": 2,
+      "backroom": 3,
+      "warehouse": 5,
+      "reorder_point": 1
+    },
+    "PH-NYRA-N1-16-512": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 8,
+      "reorder_point": 1
+    },
+    "SW-QUORRA-KID4G": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 3
+    },
+    "SW-CALDEN-BAND5": {
+      "floor": 9,
+      "backroom": 14,
+      "warehouse": 26,
+      "reorder_point": 4
+    },
+    "SW-LUMIO-CALL2": {
+      "floor": 6,
+      "backroom": 10,
+      "warehouse": 0,
+      "reorder_point": 4
+    },
+    "SW-VELTRO-PEAK": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 4
+    },
+    "TV-ZENOR-32": {
+      "floor": 4,
+      "backroom": 6,
+      "warehouse": 33,
+      "reorder_point": 5
+    },
+    "TV-ZENOR-43": {
+      "floor": 3,
+      "backroom": 5,
+      "warehouse": 22,
+      "reorder_point": 5
+    },
+    "TV-BRISA-50": {
+      "floor": 2,
+      "backroom": 4,
+      "warehouse": 14,
+      "reorder_point": 4
+    },
+    "TV-LUMIO-55Q": {
+      "floor": 2,
+      "backroom": 3,
+      "warehouse": 0,
+      "reorder_point": 4
+    },
+    "TV-LUMIO-65Q": {
+      "floor": 1,
+      "backroom": 2,
+      "warehouse": 8,
+      "reorder_point": 1
+    },
+    "TV-KIVRA-65O": {
+      "floor": 1,
+      "backroom": 1,
+      "warehouse": 4,
+      "reorder_point": 1
+    },
+    "TV-KIVRA-77O": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 1,
+      "reorder_point": 1
+    },
+    "TV-TAVIRA-85Q": {
+      "floor": 1,
+      "backroom": 1,
+      "warehouse": 6,
+      "reorder_point": 3
+    },
+    "AU-ORBEX-BUDS": {
+      "floor": 12,
+      "backroom": 20,
+      "warehouse": 0,
+      "reorder_point": 5
+    },
+    "AU-NYRA-POD-PRO": {
+      "floor": 5,
+      "backroom": 6,
+      "warehouse": 0,
+      "reorder_point": 2
+    },
+    "AU-NYRA-POD-PROW": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 22,
+      "reorder_point": 2
+    },
+    "AU-CALDEN-H500": {
+      "floor": 4,
+      "backroom": 7,
+      "warehouse": 19,
+      "reorder_point": 3
+    },
+    "AU-BRISA-NB": {
+      "floor": 10,
+      "backroom": 15,
+      "warehouse": 12,
+      "reorder_point": 3
+    },
+    "AU-VELTRO-SPK": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 22,
+      "reorder_point": 2
+    },
+    "AU-QUORRA-PARTY": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 0,
+      "reorder_point": 2
+    },
+    "AU-KIVRA-BAR": {
+      "floor": 2,
+      "backroom": 5,
+      "warehouse": 8,
+      "reorder_point": 2
+    },
+    "CM-ZENOR-M100K": {
+      "floor": 3,
+      "backroom": 4,
+      "warehouse": 5,
+      "reorder_point": 2
+    },
+    "CM-LUMIO-V1": {
+      "floor": 0,
+      "backroom": 0,
+      "warehouse": 12,
+      "reorder_point": 4
+    },
+    "CM-ORBEX-A5": {
+      "floor": 5,
+      "backroom": 8,
+      "warehouse": 15,
+      "reorder_point": 6
+    },
+    "CM-TAVIRA-X7": {
+      "floor": 1,
+      "backroom": 1,
+      "warehouse": 1,
+      "reorder_point": 1
+    }
+  },
+  "purchase_orders": [
+    {
+      "po_number": "PO-2026-004207",
+      "supplier": "Bluepeak Trade Links LLP",
+      "destination": "STORE-12-BACKROOM",
+      "status": "in_transit",
+      "expected_in_days": 6,
+      "lines": [
+        {
+          "sku": "AC-CALDEN-15T5W",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004213",
+      "supplier": "Bluepeak Trade Links LLP",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 13,
+      "lines": [
+        {
+          "sku": "AC-CALDEN-15T5W",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004218",
+      "supplier": "Bluepeak Trade Links LLP",
+      "destination": "STORE-12-BACKROOM",
+      "status": "in_transit",
+      "expected_in_days": 2,
+      "lines": [
+        {
+          "sku": "AC-CALDEN-2T5W",
+          "qty": 6
+        },
+        {
+          "sku": "RF-ZENOR-345",
+          "qty": 3
+        },
+        {
+          "sku": "PH-ZENOR-Z3-4-64",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004225",
+      "supplier": "Meridian Distribution Pvt Ltd",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 11,
+      "lines": [
+        {
+          "sku": "AU-NYRA-POD-PROW",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004234",
+      "supplier": "Meridian Distribution Pvt Ltd",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 14,
+      "lines": [
+        {
+          "sku": "AU-NYRA-POD-PROW",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004243",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "in_transit",
+      "expected_in_days": 4,
+      "lines": [
+        {
+          "sku": "AU-QUORRA-PARTY",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004247",
+      "supplier": "Triveni Digital Distributors",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 10,
+      "lines": [
+        {
+          "sku": "CB-ASTER14-16",
+          "qty": 5
+        },
+        {
+          "sku": "LT-VOLT-G16",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004255",
+      "supplier": "Harbor Lane Imports",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 8,
+      "lines": [
+        {
+          "sku": "CM-LUMIO-V1",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004258",
+      "supplier": "Praxis Channel Partners",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 13,
+      "lines": [
+        {
+          "sku": "LT-TAVSTD16-64-2TB",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004263",
+      "supplier": "Meridian Distribution Pvt Ltd",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 6,
+      "lines": [
+        {
+          "sku": "PH-NYRA-N1-16-512",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004266",
+      "supplier": "Meridian Distribution Pvt Ltd",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 10,
+      "lines": [
+        {
+          "sku": "PH-NYRA-N1-16-512",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004267",
+      "supplier": "Praxis Channel Partners",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 14,
+      "lines": [
+        {
+          "sku": "RF-TAVIRA-215",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004270",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 11,
+      "lines": [
+        {
+          "sku": "RF-VELTRO-650",
+          "qty": 3
+        },
+        {
+          "sku": "WM-QUORRA-F10",
+          "qty": 2
+        },
+        {
+          "sku": "TB-QUORCNV12-12-512",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004273",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 10,
+      "lines": [
+        {
+          "sku": "SW-VELTRO-PEAK",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004278",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 12,
+      "lines": [
+        {
+          "sku": "SW-VELTRO-PEAK",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004286",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "in_transit",
+      "expected_in_days": 1,
+      "lines": [
+        {
+          "sku": "TV-KIVRA-65O",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004291",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "in_transit",
+      "expected_in_days": 6,
+      "lines": [
+        {
+          "sku": "TV-KIVRA-65O",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004292",
+      "supplier": "Sagar Electronics Wholesale",
+      "destination": "STORE-12-BACKROOM",
+      "status": "ordered",
+      "expected_in_days": 14,
+      "lines": [
+        {
+          "sku": "TV-NIMBUS-43",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-004300",
+      "supplier": "Triveni Digital Distributors",
+      "destination": "STORE-12-BACKROOM",
+      "status": "in_transit",
+      "expected_in_days": 3,
+      "lines": [
+        {
+          "sku": "WM-ASTER-WD85",
+          "qty": 4
+        }
+      ]
+    }
+  ]
+}

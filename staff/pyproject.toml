@@ -20,6 +20,8 @@ dependencies = [
     "protobuf>=6.31.1,<7.0.0",
     "google-cloud-firestore>=2.20.0,<3.0.0",
     "mcp>=1.24,<2",
+    "tzdata>=2026.6",
+    "requests>=2.34.2",
 ]
 requires-python = ">=3.11,<3.14"
 

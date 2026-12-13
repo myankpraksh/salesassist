@@ -12,7 +12,6 @@ from google.adk.models.llm_response import LlmResponse
 from google.genai import types
 
 from app.fast_api_app import app
-from app.store.repo import get_repo
 
 seen: dict = {}
 
@@ -24,7 +23,7 @@ def call(name, args, call_id):
 
 
 class FakeConnection(BaseLlmConnection):
-    """Plays a shopper turn: offers, then a confirmed reservation."""
+    """Plays a shopper turn: offers, then a confirmed checkout."""
 
     def __init__(self):
         self.inbox: asyncio.Queue = asyncio.Queue()
@@ -42,8 +41,8 @@ class FakeConnection(BaseLlmConnection):
         yield call("get_offers", {"sku": "CB-ASTER14-8", "bank": "HDFC"}, "c1")
         await self._response()
         yield call(
-            "reserve_product",
-            {"sku": "CB-ASTER14-16", "customer_confirmed": True},
+            "start_checkout",
+            {"sku": "CB-ASTER14-16", "quantity": 1, "customer_confirmed": True},
             "c2",
         )
         await self._response()
@@ -74,7 +73,7 @@ def client(monkeypatch):
         yield test_client
 
 
-def test_offers_and_reservation_reach_the_screen(client):
+def test_offers_and_checkout_reach_the_screen(client):
     cards = {}
     with client.websocket_connect("/ws/34?uid=u-loop") as ws:
         while True:
@@ -85,12 +84,12 @@ def test_offers_and_reservation_reach_the_screen(client):
                 break
 
     assert cards["get_offers"]["cards"][0]["effective_price_inr"] == 34990
-    assert cards["reserve_product"]["reservation_code"].startswith("SA-")
-    assert cards["reserve_product"]["reservation_code"] in get_repo().reservations
+    assert cards["start_checkout"]["checkout_code"].startswith("SA-")
+    assert cards["start_checkout"]["total_inr"] > 0
 
     config = seen["request"].config
     assert "display" in str(config.system_instruction)
     assert "CB-ASTER14-16" in str(config.system_instruction)
     declared = {f.name: f for t in config.tools for f in t.function_declarations}
     assert declared["get_offers"].behavior == types.Behavior.BLOCKING
-    assert "tool_context" not in str(declared["reserve_product"])
+    assert "tool_context" not in str(declared["start_checkout"])

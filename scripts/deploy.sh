@@ -59,6 +59,27 @@ STAFF_KEY="${STAFF_KEY:-$(gcloud run services describe "$SERVICE" --region "$REG
 STAFF_KEY="${STAFF_KEY:-$(openssl rand -hex 8)}"
 ENV_VARS="${ENV_VARS},STAFF_KEY=${STAFF_KEY}"
 
+# The staff web app: Google client id, the managers who are always allowed in, and the cookie
+# secret. Each keeps the value already on the Cloud Run service when not given here, so a
+# deploy never signs everybody out.
+CURRENT_ENV="$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json 2>/dev/null |
+  python3 -c 'import json,sys; env=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env",[]); print(json.dumps({e["name"]: e.get("value","") for e in env}))' 2>/dev/null || echo '{}')"
+current() { # name -> value on the service, or empty
+  python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],""))' "$CURRENT_ENV" "$1" 2>/dev/null || true
+}
+GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-$(current GOOGLE_CLIENT_ID)}"
+BOOTSTRAP_MANAGERS="${BOOTSTRAP_MANAGERS:-$(current BOOTSTRAP_MANAGERS)}"
+SESSION_SECRET="${SESSION_SECRET:-$(current SESSION_SECRET)}"
+SESSION_SECRET="${SESSION_SECRET:-$(openssl rand -hex 32)}"
+STORE_TZ="${STORE_TZ:-$(current STORE_TZ)}"
+STORE_TZ="${STORE_TZ:-Asia/Kolkata}"
+ENV_VARS="${ENV_VARS},SESSION_SECRET=${SESSION_SECRET},STORE_TZ=${STORE_TZ}"
+if [ -n "$GOOGLE_CLIENT_ID" ]; then ENV_VARS="${ENV_VARS},GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"; fi
+if [ -n "$BOOTSTRAP_MANAGERS" ]; then ENV_VARS="${ENV_VARS},BOOTSTRAP_MANAGERS=${BOOTSTRAP_MANAGERS}"; fi
+if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$BOOTSTRAP_MANAGERS" ]; then
+  echo "NOTE: set GOOGLE_CLIENT_ID and BOOTSTRAP_MANAGERS (comma separated emails) to let people sign in to /staff."
+fi
+
 # Use the knowledge data store if scripts/setup_knowledge.sh has created it.
 DATA_STORE="projects/${PROJECT}/locations/global/collections/default_collection/dataStores/salesassist-knowledge"
 if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
@@ -68,11 +89,14 @@ if curl -sS "https://discoveryengine.googleapis.com/v1/${DATA_STORE}" \
   ENV_VARS="${ENV_VARS},KNOWLEDGE_DATA_STORE=${DATA_STORE}"
 fi
 
+# BOOTSTRAP_MANAGERS holds commas, so the variables are separated with | instead (gcloud's ^|^ syntax).
+ENV_ARG="^|^$(printf '%s' "$ENV_VARS" | sed 's/,\([A-Z][A-Z_]*=\)/|\1/g')"
+
 echo "== Building and deploying (a few minutes)"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" \
   --service-account "$SA" --allow-unauthenticated \
   --memory 1Gi --cpu 1 --timeout 3600 --concurrency 20 --max-instances 1 \
-  --set-env-vars "$ENV_VARS"
+  --set-env-vars "$ENV_ARG"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 echo
@@ -85,6 +109,5 @@ fi
 echo
 echo "Shopper (phone):  ${URL}/d/34"
 echo "QR codes:         ${URL}/qr"
-echo "Rep screen:       ${URL}/rep?key=${STAFF_KEY}"
-echo "Manager screen:   ${URL}/manager?key=${STAFF_KEY}"
+echo "Staff app:        ${URL}/staff"
 echo "MCP server:       ${URL}/mcp/  (header X-Staff-Key)"

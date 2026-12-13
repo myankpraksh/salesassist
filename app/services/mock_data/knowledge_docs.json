@@ -1,0 +1,74 @@
+[
+  {
+    "id": "policy-reservation-checkout",
+    "title": "Store policy: reservation and checkout",
+    "kind": "policy",
+    "body": "# Reservation and checkout\n\nThis is a demo store policy with mock rules for a prototype.\n\n- A shopper can ask the assistant to hold a product. The assistant asks for a clear yes first.\n- Holding a product creates a checkout with a short checkout code that starts with SA.\n- The product is held for 2 hours. After that the hold ends and the product goes back on sale.\n- Payment is taken only at the billing counter, by a sales rep, using the checkout code.\n- Nothing is paid by phone, on the QR page or through the assistant.\n- A held product can be cancelled at the billing counter or by a rep."
+  },
+  {
+    "id": "policy-price-match",
+    "title": "Store policy: price match",
+    "kind": "policy",
+    "body": "# Price match\n\nThis is a demo store policy with mock rules for a prototype.\n\n- Only a sales rep or a manager can decide a price match.\n- The assistant never promises a price match. If a shopper asks, the assistant calls a rep.\n- The shopper should have the other price ready, for example a link or a screenshot.\n- The final price is what the rep or manager confirms at the billing counter."
+  },
+  {
+    "id": "policy-returns-exchange",
+    "title": "Store policy: returns and exchange (demo policy)",
+    "kind": "policy",
+    "body": "# Returns and exchange\n\nDEMO POLICY. These are plain mock rules written for a prototype. They are not a real store policy.\n\n- Unopened items can be returned within 7 days of the bill date, with the bill.\n- Opened items cannot be returned, but an item with a fault can be exchanged within 7 days, with the bill.\n- Accessories and boxes must come back complete.\n- After 7 days, a fault is handled through the brand warranty and its service centre.\n- Refunds go back to the original way of payment.\n- A rep at the billing counter checks the item and decides."
+  },
+  {
+    "id": "guide-choose-laptop",
+    "title": "How to choose a laptop",
+    "kind": "guide",
+    "body": "# How to choose a laptop\n\nStart with what the laptop will be used for, then the budget.\n\n## By use\n- Study, browsing and office work: a light laptop with 8 GB of memory is usually enough.\n- Many browser tabs, coding or several apps together: look for 16 GB of memory.\n- Gaming, video editing or 3D work: look for a dedicated graphics card and a fast screen.\n- A Chromebook runs ChromeOS. It is simple and quick, but it does not run most Windows programs.\n\n## What to compare\n- Memory (RAM) and storage. An SSD is faster than an older hard disk.\n- Processor generation and type.\n- Screen size, weight and battery life if the laptop travels with you.\n- Ports, for example USB-C, USB-A and HDMI.\n\nAsk the assistant to compare two models side by side. Prices and offers come from the store systems."
+  },
+  {
+    "id": "guide-choose-phone",
+    "title": "How to choose a phone",
+    "kind": "guide",
+    "body": "# How to choose a phone\n\n## What matters most\n- Camera: look at real photos, especially in low light, not only the number of megapixels.\n- Battery: check the battery size and the charging speed.\n- Memory and storage: more storage helps if you take many photos and videos.\n- Screen: a smooth screen is nicer for scrolling and games.\n- Updates: ask how long the brand gives software updates.\n\n## Tips\n- Decide the budget first, then compare 2 or 3 models.\n- Check what comes in the box, for example whether a charger is included.\n- Ask about the warranty and where the brand service centre is.\n\nPrices and offers come from the store systems."
+  },
+  {
+    "id": "guide-choose-tv",
+    "title": "How to choose a TV",
+    "kind": "guide",
+    "body": "# How to choose a TV\n\n## Size\n- Sit farther away for a bigger screen. As a simple rule, the seat should be about 1.5 to 2.5 times the screen width away.\n- Measure the wall or stand space before you decide.\n\n## What to compare\n- Resolution: 4K is common now and gives a sharper picture on larger screens.\n- Panel type: different panel types show colour and black levels differently. Ask to see them side by side.\n- Smart features: check which apps and voice assistants it supports.\n- Sound: a soundbar can be added later if the built-in speakers are not enough.\n- Ports: HDMI ports for a set top box, console or soundbar.\n\nPrices and offers come from the store systems."
+  },
+  {
+    "id": "guide-choose-ac",
+    "title": "How to choose an air conditioner",
+    "kind": "guide",
+    "body": "# How to choose an air conditioner\n\n## Capacity\n- Choose the capacity (in tons) by the size of the room, how much sun it gets and how many people use it.\n- As a rough guide, small rooms use 1 ton, medium rooms 1.5 tons and large rooms 2 tons.\n- A room with a lot of sun or heat from outside may need the next size up.\n\n## What to compare\n- Inverter or non-inverter: an inverter air conditioner changes its speed and usually uses less power.\n- Star rating: more stars means lower power use.\n- Copper or aluminium coil: ask about the coil and the warranty on it.\n- Installation: ask what the installation includes and what costs extra.\n\nPrices and offers come from the store systems."
+  },
+  {
+    "id": "guide-choose-refrigerator",
+    "title": "How to choose a refrigerator",
+    "kind": "guide",
+    "body": "# How to choose a refrigerator\n\n## Size\n- The capacity is in litres. A small family usually needs less than a large family.\n- Measure the space, the door swing and the path to the kitchen.\n\n## Type\n- Single door: simple and usually lower in cost.\n- Double door: a separate freezer on top or at the bottom.\n- Side by side: wide and large, needs more space.\n\n## What to compare\n- Star rating for power use.\n- Inverter compressor: usually quieter and saves power.\n- Shelves, vegetable drawer and how the freezer is arranged.\n- Warranty on the compressor.\n\nPrices and offers come from the store systems."
+  },
+  {
+    "id": "guide-choose-washing-machine",
+    "title": "How to choose a washing machine",
+    "kind": "guide",
+    "body": "# How to choose a washing machine\n\n## Top load or front load\n- Top load: easier to use while standing, you can add clothes during a wash, and it is usually quicker.\n- Front load: usually gentler on clothes and uses less water, but needs a bit of bending.\n\n## Capacity\n- Capacity is in kilograms of dry clothes. Choose a size by how many people live at home.\n\n## What to compare\n- Fully automatic or semi automatic.\n- Wash programs, for example for delicates or heavy items.\n- Spin speed, noise and the water needed.\n- Warranty on the motor.\n- Space and water connection for installation.\n\nPrices and offers come from the store systems."
+  },
+  {
+    "id": "faq-no-cost-emi",
+    "title": "FAQ: what is no-cost EMI?",
+    "kind": "faq",
+    "body": "# What is no-cost EMI?\n\nEMI means equal monthly instalments. You pay for a product in parts over a number of months instead of all at once.\n\n- With no-cost EMI, the interest is offset, so the instalments add up to the payable price of the product.\n- Some banks may charge a processing fee. Ask about it before you decide.\n- No-cost EMI is offered on some bank cards, with a minimum amount and a set list of months.\n- The monthly amount depends on the payable total and the number of months.\n\nThe assistant gives the exact plans and monthly amounts from the store offers system. The bank terms apply."
+  },
+  {
+    "id": "faq-gst-inclusive-price",
+    "title": "FAQ: what does a GST inclusive price mean?",
+    "kind": "faq",
+    "body": "# What does a GST inclusive price mean?\n\nGST is the goods and services tax. A GST inclusive price already has the tax inside it.\n\n- The price shown on the display is the price you pay. The tax is not added on top.\n- The bill shows the tax split into its parts, for example CGST and SGST.\n- The tax rate depends on the type of product.\n- MRP is the maximum retail price. The selling price can be at or below it."
+  },
+  {
+    "id": "faq-how-reservations-work",
+    "title": "FAQ: how do reservations work?",
+    "kind": "faq",
+    "body": "# How do reservations work?\n\n1. Tell the assistant which product you want and say yes when it asks to hold it.\n2. The assistant gives you a checkout code that starts with SA.\n3. The product is held for you for 2 hours.\n4. Go to the billing counter and tell the rep your code. You pay there, and only there.\n5. If you do not come within 2 hours, the hold ends.\n\nIf you want to change or cancel, ask a rep."
+  }
+]

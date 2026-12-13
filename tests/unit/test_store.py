@@ -1,27 +1,11 @@
 import asyncio
 import time
-from types import SimpleNamespace
 
-import pytest
-
-from app.store import pricing, routing, staff_tools, tools
-from app.store.repo import FirestoreRepo, MemoryRepo, apply_hold, load_seed
+from app.store import pricing, routing
+from app.store.repo import FirestoreRepo, apply_hold, load_seed
 
 SEED = load_seed()
 DISPLAYS = {d["id"]: d for d in SEED["displays"]}
-
-
-@pytest.fixture(autouse=True)
-def repo(monkeypatch):
-    fresh = MemoryRepo()
-    monkeypatch.setattr(tools, "get_repo", lambda: fresh)
-    return fresh
-
-
-def context(display_id="34", session_id="s1"):
-    return SimpleNamespace(
-        state={"display_id": display_id}, session=SimpleNamespace(id=session_id)
-    )
 
 
 def test_hdfc_price_matches_the_deck():
@@ -66,67 +50,6 @@ def test_hold_is_idempotent_and_respects_stock():
     assert other is None
     _, later = apply_hold(inventory, "b:x", now + 3 * 60 * 60)
     assert later is not None
-
-
-async def test_reserve_needs_a_yes():
-    result = await tools.reserve_product("CB-ASTER14-16", False, context())
-    assert result["status"] == "needs_confirmation"
-
-
-async def test_reserve_reduces_available_stock(repo):
-    before = (await tools.check_stock("CB-ASTER14-16"))["available_now"]
-    ctx = context()
-    result = await tools.reserve_product("CB-ASTER14-16", True, ctx)
-    again = await tools.reserve_product("CB-ASTER14-16", True, ctx)
-    assert result["reservation_code"] == again["reservation_code"]
-    assert (await tools.check_stock("CB-ASTER14-16"))["available_now"] == before - 1
-
-
-async def test_out_of_stock_cannot_be_reserved():
-    result = await tools.reserve_product("TV-NIMBUS-43", True, context())
-    assert result["status"] == "out_of_stock"
-
-
-async def test_search_by_budget_and_use():
-    result = await tools.search_products(
-        category="laptop", max_price_inr=40000, use_case="study"
-    )
-    assert result["products"][0]["sku"] == "CB-ASTER14-8"
-    gaming = await tools.search_products(use_case="gaming", category="laptop")
-    assert gaming["products"][0]["on_display"] == "28"
-
-
-async def test_nothing_in_budget_offers_closest():
-    result = await tools.search_products(use_case="gaming", max_price_inr=20000)
-    assert result["status"] == "not_found"
-    assert result["closest"]
-
-
-async def test_call_rep_creates_a_task(repo):
-    await tools.call_rep("price match", "Budget 40k, Hinglish", context())
-    assert repo.tasks["task-1"]["display_id"] == "34"
-
-
-async def test_manager_sees_why_a_shopper_left(repo, monkeypatch):
-    monkeypatch.setattr(staff_tools, "get_repo", lambda: repo)
-    ctx = context("28", "s9")
-    await tools.record_outcome("will_think", "gaming laptop", "", ctx)
-    await tools.record_outcome(
-        "left_without_buying", "gaming laptop", "too costly", ctx
-    )
-    activity = await staff_tools.get_store_activity("28")
-    assert activity["outcomes"] == {"left_without_buying": 1}
-    assert activity["visits"][0]["reason"] == "too costly"
-
-
-async def test_rep_takes_a_request_once(repo, monkeypatch):
-    monkeypatch.setattr(staff_tools, "get_repo", lambda: repo)
-    await tools.call_rep("price match", "Budget 40k", context())
-    request = (await staff_tools.list_help_requests())["requests"][0]
-    first = await staff_tools.accept_help_request(request["id"], "Ravi")
-    second = await staff_tools.accept_help_request(request["id"], "Sana")
-    assert first["rep"] == second["rep"] == "Ravi"
-    assert not (await staff_tools.list_help_requests())["requests"]
 
 
 def test_firestore_client_is_not_shared_between_event_loops(monkeypatch):

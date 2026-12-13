@@ -22,9 +22,11 @@ if gcloud run services describe salesassist --region "$REGION" --format=json 2>/
   exit 1
 fi
 
-# One copy of the store code, shared with the shopper agent.
-rm -rf staff/app/store
+# One copy of the store, systems and services code, shared with the shopper app.
+rm -rf staff/app/store staff/app/systems staff/app/services
 cp -r app/store staff/app/store
+cp -r app/systems staff/app/systems
+cp -r app/services staff/app/services
 rm -f staff/.env
 
 ENV_VARS="GOOGLE_GENAI_USE_ENTERPRISE=TRUE,STORE_BACKEND=firestore,STORE_PROJECT=${PROJECT}"

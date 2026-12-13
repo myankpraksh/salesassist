@@ -1,75 +1,56 @@
-"""Calls every Firestore operation the apps use and says which ones work.
+"""Calls the Firestore operations the apps use and says which ones work.
 
-Run in Cloud Shell: uv run python scripts/check_firestore.py PROJECT_ID
-It removes what it writes and puts the stock back.
+Run: uv run python scripts/check_firestore.py PROJECT_ID
+It uses its own test documents (collection `zz_check`) and removes them.
 """
 
 import asyncio
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.store.repo import FirestoreRepo, reservation_code
-
-SKU = "CB-ASTER14-16"
-KEY = "firestore-check"
-
 
 async def main(project: str) -> int:
-    repo = FirestoreRepo(project=project)
-    failed = []
-    made = {}
+    os.environ["STORE_BACKEND"] = "firestore"
+    os.environ["STORE_PROJECT"] = project
+    from app import startup
+    from app.store.docstore import get_docstore
+    from app.systems import get_systems
+
+    store = get_docstore()
+    failed: list[str] = []
 
     async def check(name, call):
         try:
             result = await call()
-            if result is None and name not in ("seed", "log an event"):
-                raise ValueError("nothing came back")
             print(f"  ok    {name}")
             return result
         except Exception as error:
             failed.append(name)
             print(f"  FAIL  {name}: {type(error).__name__}: {error}")
 
-    await check("seed", repo.ensure_seeded)
-    for name, call in [
-        ("read products", repo.get_products),
-        ("read one product", lambda: repo.get_product(SKU)),
-        ("read displays", repo.get_displays),
-        ("read offers", repo.get_offers),
-        ("read the store map", repo.get_map),
-    ]:
-        await check(name, call)
-
-    stock = await check("read stock", lambda: repo.get_inventory(SKU))
-    try:
-        await check("reserve", lambda: repo.reserve(SKU, KEY, {"session": KEY}))
-
-        async def create():
-            made["task"] = await repo.create_task(
-                {"status": "open", "brief": KEY, "created_at": 0}
-            )
-            return made["task"]
-
-        await check("create a help request", create)
-        await check("accept it", lambda: repo.accept_task(made["task"], "Check"))
-        await check("list help requests", repo.list_tasks)
-        await check("log an event", lambda: repo.log_event({"type": KEY, "at": 0}))
-        await check("list events", repo.list_events)
-        await check("list reservations", repo.list_reservations)
-    finally:
-        if stock is not None:
-            await repo.db.document(f"inventory/{SKU}").set(stock)
-        await repo.db.document(f"reservations/{reservation_code(KEY)}").delete()
-        if made.get("task"):
-            await repo.db.document(f"tasks/{made['task']}").delete()
-        async for event in repo.db.collection("events").stream():
-            if event.to_dict().get("type") == KEY:
-                await event.reference.delete()
-
-    print("Firestore: all good" if not failed else f"Firestore: {len(failed)} failed")
+    await check("seed every module", startup.ensure_seeded_all)
+    await check("write", lambda: store.set("zz_check", "a", {"n": 1, "name": "x"}))
+    await check("read", lambda: store.get("zz_check", "a"))
+    await check("update", lambda: store.update("zz_check", "a", {"n": 2}))
+    await check("list with filter", lambda: store.list("zz_check", [("n", ">=", 1)]))
+    await check("atomic modify", lambda: store.modify("zz_check", "a", lambda d: ({**d, "n": 3}, d["n"])))
+    await check("delete", lambda: store.delete("zz_check", "a"))
+    systems = get_systems()
+    await check("read catalogue", lambda: systems.catalog.get_product("CB-ASTER14-16"))
+    await check("read stock", lambda: systems.inventory.get_stock("CB-ASTER14-16"))
+    await check("reserve and release", lambda: _hold(systems))
+    await check("list displays", lambda: __import__("app.services.planogram", fromlist=["x"]).list_displays())
+    print("\nAll good." if not failed else f"\nFailed: {', '.join(failed)}")
     return 1 if failed else 0
+
+
+async def _hold(systems):
+    held = await systems.inventory.reserve("CB-ASTER14-16", 1, "firestore-check", ttl_seconds=60)
+    await systems.inventory.release("firestore-check")
+    return held
 
 
 if __name__ == "__main__":

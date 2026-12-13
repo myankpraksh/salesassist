@@ -23,6 +23,12 @@ main { flex: 1; padding: 8px 20px; }
 .row:first-of-type { border-top: 0; }
 .row small { display: block; color: var(--muted); }
 .big { font-size: 28px; font-weight: 700; letter-spacing: .05em; color: var(--ok); }
+.card p { margin: 8px 0 0; }
+.card .big { margin: 0 0 6px; overflow-wrap: anywhere; }
+.sub { color: var(--muted); font-size: 14px; }
+.sub.state { color: var(--text); font-weight: 600; }
+.row small.terms { font-size: 11px; line-height: 1.35; }
+.row strong { text-align: right; }
 .line { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--card); width: fit-content; max-width: 90%; }
 .line.user { margin-left: auto; color: var(--muted); }
 .hint { color: var(--muted); }

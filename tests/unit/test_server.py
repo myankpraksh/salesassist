@@ -113,21 +113,18 @@ def test_captions_stream_then_settle():
     ]
 
 
-def test_staff_screens_need_the_key(client, monkeypatch):
+def test_the_old_key_based_staff_endpoints_are_gone(client, monkeypatch):
     monkeypatch.setenv("STAFF_KEY", "k1")
-    assert client.get("/rep").status_code == 200
-    assert client.get("/api/staff/requests").status_code == 403
-    ok = client.get("/api/staff/activity", headers={"X-Staff-Key": "k1"})
-    assert ok.status_code == 200
-    monkeypatch.delenv("STAFF_KEY")
-    monkeypatch.setenv("K_SERVICE", "salesassist")
-    assert client.get("/api/staff/requests").status_code == 403
+    headers = {"X-Staff-Key": "k1"}
+    for path in ("/api/staff/requests", "/api/staff/activity"):
+        assert client.get(path, headers=headers).status_code == 404
+    assert client.post("/api/staff/summary", headers=headers).status_code == 404
 
 
 def test_qr_page_has_a_code_per_display():
     with TestClient(app) as client:
         page = client.get("/qr", headers={"x-forwarded-proto": "https"}).text
-    assert page.count("<svg") == 3
+    assert page.count("<svg") == 35  # every active display
     assert "Display 34" in page
 
 
@@ -147,10 +144,7 @@ def test_mcp_server_lists_and_calls_the_read_tools(monkeypatch):
             "tools/call",
             {"name": "get_offers", "arguments": {"sku": "CB-ASTER14-8"}},
         ).json()
-    assert [t["name"] for t in listed] == [
-        "search_products",
-        "get_product_details",
-        "check_stock",
-        "get_offers",
-    ]
+    names = {t["name"] for t in listed}
+    assert {"search_products", "get_product_details", "check_stock", "get_offers"} <= names
+    assert "start_checkout" in names
     assert "34990" in json.dumps(called)

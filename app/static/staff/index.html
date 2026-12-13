@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>SalesAssist staff</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/staff/staff.css">
+  <link rel="stylesheet" href="/static/staff/pages.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <section id="signin" class="signin" hidden aria-labelledby="signin-title">
+    <div class="signin-card">
+      <p class="brand-mark">SalesAssist</p>
+      <h1 id="signin-title">Staff sign in</h1>
+      <p id="signin-note" class="muted">Sign in with your work account to see help requests, orders and products.</p>
+      <div id="signin-alert" role="alert" class="alert" hidden></div>
+      <div id="signin-body"></div>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">SalesAssist</span>
+        <span id="store-name" class="store-name"></span>
+      </div>
+      <div class="who">
+        <span id="who-name" class="who-name"></span>
+        <span id="who-role" class="badge role"></span>
+        <button id="signout" type="button" class="btn small ghost">Sign out</button>
+      </div>
+    </header>
+    <nav id="nav" class="nav" aria-label="Main"></nav>
+    <main id="main" class="main" tabindex="-1"></main>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <noscript><p class="alert">This app needs JavaScript.</p></noscript>
+  <script type="module" src="/static/staff/app.js"></script>
+</body>
+</html>

@@ -220,5 +220,7 @@ credentials*.json
 # Files `scaffold enhance` moved aside from a repo it adopted.
 /.agents-cli-original/
 
-# Copied from app/store at deploy time
+# Copied from app/ at deploy time
 staff/app/store/
+staff/app/systems/
+staff/app/services/

@@ -1,0 +1,433 @@
+{
+  "_comment": "Hardcoded demo data for the promotions mock system. Dates are offsets from today.",
+  "campaigns": [
+    {
+      "id": "hdfc-laptop",
+      "title": "HDFC Bank credit card: Rs 2,000 instant discount on laptops",
+      "bank": "HDFC",
+      "type": "flat",
+      "value": 2000,
+      "cap": 2000,
+      "min_spend": 30000,
+      "categories": [
+        "laptop"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 30,
+      "valid_till_days_ahead": 60,
+      "terms": "Valid on credit cards only. One bank offer per transaction, not valid with other discounts. T and C apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "icici-all",
+      "title": "ICICI Bank credit card: 5% off, up to Rs 1,500",
+      "bank": "ICICI",
+      "type": "percent",
+      "value": 5,
+      "cap": 1500,
+      "min_spend": 25000,
+      "categories": [
+        "laptop",
+        "tv"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 30,
+      "valid_till_days_ahead": 60,
+      "terms": "Credit card only. Only one bank offer per transaction. Cannot be combined with other discounts; T and C apply (demo data).",
+      "status": "active"
+    },
+    {
+      "id": "sbi-tv",
+      "title": "SBI credit card: 10% off TVs, up to Rs 3,000",
+      "bank": "SBI",
+      "type": "percent",
+      "value": 10,
+      "cap": 3000,
+      "min_spend": 40000,
+      "categories": [
+        "tv"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 30,
+      "valid_till_days_ahead": 60,
+      "terms": "For credit card payments only. One bank offer per bill, not valid on other discounts. Terms and conditions apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "hdfc-phone",
+      "title": "HDFC Bank credit card: Rs 1,500 instant discount on phones",
+      "bank": "HDFC",
+      "type": "flat",
+      "value": 1500,
+      "cap": 1500,
+      "min_spend": 15000,
+      "categories": [
+        "phone"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 20,
+      "valid_till_days_ahead": 45,
+      "terms": "Valid on credit cards only. One bank offer per transaction, not valid with other discounts. T and C apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "hdfc-cooling",
+      "title": "HDFC Bank credit card: 7% off ACs and refrigerators, up to Rs 5,000",
+      "bank": "HDFC",
+      "type": "percent",
+      "value": 7,
+      "cap": 5000,
+      "min_spend": 30000,
+      "categories": [
+        "ac",
+        "refrigerator"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 25,
+      "valid_till_days_ahead": 50,
+      "terms": "Credit card only. Only one bank offer per transaction. Cannot be combined with other discounts; T and C apply (demo data).",
+      "status": "active"
+    },
+    {
+      "id": "icici-phone",
+      "title": "ICICI Bank credit card: 5% off phones, up to Rs 2,500",
+      "bank": "ICICI",
+      "type": "percent",
+      "value": 5,
+      "cap": 2500,
+      "min_spend": 20000,
+      "categories": [
+        "phone"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 15,
+      "valid_till_days_ahead": 40,
+      "terms": "For credit card payments only. One bank offer per bill, not valid on other discounts. Terms and conditions apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "icici-audio",
+      "title": "ICICI Bank credit card: Rs 750 instant discount on audio",
+      "bank": "ICICI",
+      "type": "flat",
+      "value": 750,
+      "cap": 750,
+      "min_spend": 5000,
+      "categories": [
+        "audio"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 10,
+      "valid_till_days_ahead": 50,
+      "terms": "Valid on credit cards only. One bank offer per transaction, not valid with other discounts. T and C apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "sbi-wm",
+      "title": "SBI credit card: 8% off washing machines, up to Rs 4,000",
+      "bank": "SBI",
+      "type": "percent",
+      "value": 8,
+      "cap": 4000,
+      "min_spend": 25000,
+      "categories": [
+        "washing_machine"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 12,
+      "valid_till_days_ahead": 35,
+      "terms": "Credit card only. Only one bank offer per transaction. Cannot be combined with other discounts; T and C apply (demo data).",
+      "status": "active"
+    },
+    {
+      "id": "sbi-watch",
+      "title": "SBI credit card: Rs 1,000 instant discount on smartwatches",
+      "bank": "SBI",
+      "type": "flat",
+      "value": 1000,
+      "cap": 1000,
+      "min_spend": 8000,
+      "categories": [
+        "smartwatch"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 8,
+      "valid_till_days_ahead": 30,
+      "terms": "For credit card payments only. One bank offer per bill, not valid on other discounts. Terms and conditions apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "axis-phone",
+      "title": "Axis Bank credit card: Rs 3,000 instant discount on phones",
+      "bank": "Axis",
+      "type": "flat",
+      "value": 3000,
+      "cap": 3000,
+      "min_spend": 25000,
+      "categories": [
+        "phone"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 14,
+      "valid_till_days_ahead": 45,
+      "terms": "Valid on credit cards only. One bank offer per transaction, not valid with other discounts. T and C apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "axis-ac",
+      "title": "Axis Bank credit card: 10% off ACs, up to Rs 7,500",
+      "bank": "Axis",
+      "type": "percent",
+      "value": 10,
+      "cap": 7500,
+      "min_spend": 35000,
+      "categories": [
+        "ac"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 20,
+      "valid_till_days_ahead": 40,
+      "terms": "Credit card only. Only one bank offer per transaction. Cannot be combined with other discounts; T and C apply (demo data).",
+      "status": "active"
+    },
+    {
+      "id": "axis-camera",
+      "title": "Axis Bank credit card: 5% off cameras, up to Rs 5,000",
+      "bank": "Axis",
+      "type": "percent",
+      "value": 5,
+      "cap": 5000,
+      "min_spend": 40000,
+      "categories": [
+        "camera"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 18,
+      "valid_till_days_ahead": 60,
+      "terms": "For credit card payments only. One bank offer per bill, not valid on other discounts. Terms and conditions apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "kotak-tablet",
+      "title": "Kotak credit card: Rs 2,000 instant discount on tablets",
+      "bank": "Kotak",
+      "type": "flat",
+      "value": 2000,
+      "cap": 2000,
+      "min_spend": 20000,
+      "categories": [
+        "tablet"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 9,
+      "valid_till_days_ahead": 28,
+      "terms": "Valid on credit cards only. One bank offer per transaction, not valid with other discounts. T and C apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "kotak-audio",
+      "title": "Kotak credit card: 10% off audio, up to Rs 2,000",
+      "bank": "Kotak",
+      "type": "percent",
+      "value": 10,
+      "cap": 2000,
+      "min_spend": 8000,
+      "categories": [
+        "audio"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 11,
+      "valid_till_days_ahead": 33,
+      "terms": "Credit card only. Only one bank offer per transaction. Cannot be combined with other discounts; T and C apply (demo data).",
+      "status": "active"
+    },
+    {
+      "id": "kotak-fridge",
+      "title": "Kotak credit card: Rs 5,000 instant discount on refrigerators",
+      "bank": "Kotak",
+      "type": "flat",
+      "value": 5000,
+      "cap": 5000,
+      "min_spend": 40000,
+      "categories": [
+        "refrigerator"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 16,
+      "valid_till_days_ahead": 55,
+      "terms": "For credit card payments only. One bank offer per bill, not valid on other discounts. Terms and conditions apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "axis-wm",
+      "title": "Axis Bank credit card: 6% off washing machines, up to Rs 3,500",
+      "bank": "Axis",
+      "type": "percent",
+      "value": 6,
+      "cap": 3500,
+      "min_spend": 22000,
+      "categories": [
+        "washing_machine"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 7,
+      "valid_till_days_ahead": 42,
+      "terms": "Valid on credit cards only. One bank offer per transaction, not valid with other discounts. T and C apply, demo data.",
+      "status": "active"
+    },
+    {
+      "id": "hdfc-tablet-ended",
+      "title": "HDFC Bank credit card: Rs 2,500 instant discount on tablets (ended)",
+      "bank": "HDFC",
+      "type": "flat",
+      "value": 2500,
+      "cap": 2500,
+      "min_spend": 20000,
+      "categories": [
+        "tablet"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": 60,
+      "valid_till_days_ahead": -7,
+      "terms": "Credit card only. Only one bank offer per transaction. Cannot be combined with other discounts; T and C apply (demo data).",
+      "status": "active"
+    },
+    {
+      "id": "axis-watch-soon",
+      "title": "Axis Bank credit card: 10% off smartwatches, up to Rs 1,500 (starts soon)",
+      "bank": "Axis",
+      "type": "percent",
+      "value": 10,
+      "cap": 1500,
+      "min_spend": 6000,
+      "categories": [
+        "smartwatch"
+      ],
+      "skus": [],
+      "instruments": [
+        "credit_card"
+      ],
+      "valid_from_days_ago": -10,
+      "valid_till_days_ahead": 40,
+      "terms": "For credit card payments only. One bank offer per bill, not valid on other discounts. Terms and conditions apply, demo data.",
+      "status": "active"
+    }
+  ],
+  "emi_schemes": [
+    {
+      "bank": "HDFC",
+      "months": [
+        3,
+        6,
+        9
+      ],
+      "min_spend": 20000,
+      "no_cost": true,
+      "processing_fee_inr": 0,
+      "instrument": "credit_card",
+      "terms": "No cost EMI on credit cards only. The interest is given back as a discount. T and C apply, demo data."
+    },
+    {
+      "bank": "ICICI",
+      "months": [
+        3,
+        6
+      ],
+      "min_spend": 30000,
+      "no_cost": true,
+      "processing_fee_inr": 0,
+      "instrument": "credit_card",
+      "terms": "No cost EMI for credit card holders. Pre closure charges may apply. Demo data."
+    },
+    {
+      "bank": "SBI",
+      "months": [
+        3,
+        6,
+        9
+      ],
+      "min_spend": 20000,
+      "no_cost": true,
+      "processing_fee_inr": 0,
+      "instrument": "credit_card",
+      "terms": "Credit card EMI with the interest waived. Eligibility is checked by the bank. Demo data."
+    },
+    {
+      "bank": "Axis",
+      "months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "min_spend": 15000,
+      "no_cost": true,
+      "processing_fee_inr": 0,
+      "instrument": "credit_card",
+      "terms": "No cost EMI on credit cards only. The interest is given back as a discount. T and C apply, demo data."
+    },
+    {
+      "bank": "Kotak",
+      "months": [
+        3,
+        6
+      ],
+      "min_spend": 10000,
+      "no_cost": true,
+      "processing_fee_inr": 199,
+      "instrument": "credit_card",
+      "terms": "No cost EMI for credit card holders. Pre closure charges may apply. Demo data."
+    }
+  ]
+}

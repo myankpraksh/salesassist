@@ -42,17 +42,46 @@ Prices, offer and EMI maths and walking routes are computed in code
 |---|---|---|
 | `/d/34` (also 28, 12) | Shopper | Talk about the product on that display |
 | `/qr` | Store | Printable QR codes, one per display |
-| `/rep?key=...` | Sales rep | Help requests with a short brief of the shopper |
-| `/manager?key=...` | Manager | Visits, reservations, cost, and why shoppers left |
+| `/staff` | Rep and manager | The staff web app (sign in with Google), see below |
 
-The deploy script prints the staff key.
+The deploy script prints the staff app link and the key the MCP server uses.
+
+## Staff web app
+
+`/staff` is one web app for reps and managers (`/rep` and `/manager` go there). People sign in
+with Google. A **rep** sees help requests, products, stock and orders; a **manager** also gets
+the dashboard (date ranges), visits, the written summary, displays, knowledge, the team and
+the audit log. The role is read from the team list on every request, so removing someone
+takes effect at once. Every change is written to the audit log.
+
+Set up once:
+
+1. In Google Cloud, APIs and Services, Credentials, create an OAuth client id of type
+   Web application. Add the Cloud Run link (and `http://localhost:8000` for local runs) under
+   Authorised JavaScript origins.
+2. Deploy with the client id and the managers who are always allowed in (they cannot be
+   removed in the app):
+
+   ```bash
+   GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com BOOTSTRAP_MANAGERS=you@example.com,boss@example.com \
+     bash scripts/deploy.sh YOUR_PROJECT_ID
+   ```
+
+   The script keeps the values already on the service, keeps `SESSION_SECRET` the same across
+   deploys and prints `.../staff`. Managers then add reps in the Team page.
+3. Locally, set `STAFF_DEV_EMAIL` in `.env` to skip Google sign-in (it is ignored on Cloud Run).
+
+Settings: `GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `BOOTSTRAP_MANAGERS`, `STORE_TZ` (date ranges
+use this time zone, default Asia/Kolkata), `STAFF_DEV_EMAIL`. The staff agent asks a signed in
+person for a one-time code (Connect assistant in the app).
 
 ## Layout
 
 - `app/agent.py` the voice agent and its instruction
 - `app/store/` mock store, offer maths, grid routing, tools
 - `app/fast_api_app.py`, `app/live.py` web server and live event mapping
-- `app/backoffice.py` rep, manager and QR pages
+- `app/backoffice.py` the QR page and the MCP key check
+- `app/auth.py`, `app/api/`, `app/services/` staff sign-in, REST routes and services
 - `app/static/` the web pages
 - `staff/` the staff agent for Gemini Enterprise (uses the same `app/store/`)
 - `knowledge/` demo spec sheets and offer terms, written from the mock data
